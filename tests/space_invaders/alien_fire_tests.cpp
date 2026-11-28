@@ -23,8 +23,17 @@ int main() {
 
     for (const auto *alien : h.world.aliens())
       h.world.events().raise(AlienKilled{{}, alien->entity}, h.tick);
-    h.idle(120); // Wave 2 starts at tick 123. Its fire hold ends at 183.
-    req(h.world.status().wave == 2 && h.world.alienShots().empty());
+    h.idle(60);
+    req(h.tick == 123 && h.world.status().wave == 1 && h.world.status().aliveAliens == 0);
+    for (const auto &shot : first)
+      req(h.scene.hasEntity(shot.entity));
+    h.idle(1); // Process WaveStart at tick 123, while all three old shots are still in bounds.
+    req(h.world.status().wave == 2);
+    for (const auto &shot : first)
+      req(!h.scene.hasEntity(shot.entity));
+    req(h.world.alienShots().empty() && h.world.alienBulletAllocator().size() == 0);
+    h.idle(59); // Wave 2's fire hold ends at tick 183.
+    req(h.world.alienShots().empty());
     h.idle(3);
     const auto nextWave = h.world.alienShots();
     req(nextWave.size() == 3 && nextWave[0].firedTick == 183);
