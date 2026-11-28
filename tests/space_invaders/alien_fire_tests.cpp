@@ -66,18 +66,39 @@ int main() {
     }
     req(most >= 2);
 
-    Harness emptyColumn(fast);
-    for (int row = 0; row < 5; ++row)
-      emptyColumn.world.events().raise(
-          AlienKilled{{}, emptyColumn.world.alienAt(row, 0)->entity}, emptyColumn.tick);
-    emptyColumn.idle(70);
-    bool plungerAt64 = false;
-    for (const auto &shot : emptyColumn.world.alienShots())
-      if (shot.kind == ShotKind::Plunger)
-        plungerAt64 = shot.firedTick == 64 && shot.column == 6;
-    req(plungerAt64);
+    Harness heldColumns(fast);
+    for (const auto *alien : heldColumns.world.aliens())
+      if (alien->column == 0 || alien->column == 10)
+        heldColumns.world.events().raise(AlienKilled{{}, alien->entity}, heldColumns.tick);
+    heldColumns.idle(70);
+    const auto heldShots = heldColumns.world.alienShots();
+    req(heldShots.size() == 1 && heldShots[0].kind == ShotKind::Rolling);
 
-    Harness last(fast);
+    for (const auto *alien : heldColumns.world.aliens())
+      heldColumns.world.events().raise(AlienKilled{{}, alien->entity}, heldColumns.tick);
+    heldColumns.idle(123); // Wave 2 starts at tick 130. Its fire hold ends at 190.
+    const auto retried = heldColumns.world.alienShots();
+    req(retried.size() == 3);
+    req(retried[0].kind == ShotKind::Plunger && retried[0].firedTick == 190 &&
+        retried[0].column == 0);
+    req(retried[1].kind == ShotKind::Squiggly && retried[1].firedTick == 191 &&
+        retried[1].column == 10);
+
+    Config advanceOnMiss = fast;
+    advanceOnMiss.advanceShotColumnOnMiss = true;
+    Harness skippedColumns(advanceOnMiss);
+    for (const auto *alien : skippedColumns.world.aliens())
+      if (alien->column == 0 || alien->column == 10)
+        skippedColumns.world.events().raise(AlienKilled{{}, alien->entity}, skippedColumns.tick);
+    skippedColumns.idle(70);
+    const auto skippedShots = skippedColumns.world.alienShots();
+    req(skippedShots.size() == 3);
+    req(skippedShots[1].kind == ShotKind::Plunger && skippedShots[1].firedTick == 64 &&
+        skippedShots[1].column == 6);
+    req(skippedShots[2].kind == ShotKind::Squiggly && skippedShots[2].firedTick == 68 &&
+        skippedShots[2].column == 5);
+
+    Harness last(advanceOnMiss);
     const auto keep = last.world.alienAt(4, 0)->entity;
     for (const auto *alien : last.world.aliens())
       if (alien->entity != keep)

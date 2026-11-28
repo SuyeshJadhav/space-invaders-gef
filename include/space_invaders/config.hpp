@@ -35,6 +35,7 @@ struct Config {
 
   std::int64_t alienFireStartDelayTicks = 60; // ASSUMPTION: 60 game loops = 1 second.
   int shotTaskPeriodTicks = 3; // ROM runs each of its 3 shot tasks once every 3 loops.
+  bool advanceShotColumnOnMiss = false; // ROM table advances on firing, per the spec.
   // ROM score thresholds map directly to points. Each reload step takes 3 ticks.
   std::array<int, 4> reloadScoreLimits{200, 1000, 2000, 3000};
   std::array<int, 5> reloadRates{48, 16, 11, 8, 7};

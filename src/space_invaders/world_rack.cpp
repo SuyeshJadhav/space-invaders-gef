@@ -59,6 +59,7 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
     return;
 
   int column = -1;
+  ColumnCursor *cursor = nullptr;
   switch (kind) {
   case ShotKind::Rolling: {
     const float turretCentre = scene.transform(turret_).position.x + cfg_.turretSize.x / 2;
@@ -67,18 +68,24 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
     break;
   }
   case ShotKind::Plunger:
-    column = nextTableColumn(plungerCursor_);
+    cursor = &plungerCursor_;
     break;
   case ShotKind::Squiggly:
-    column = nextTableColumn(squigglyCursor_);
+    cursor = &squigglyCursor_;
     break;
   }
 
-  // ASSUMPTION: a table attempt advances the cursor even if its column is empty.
+  ColumnCursor next{};
+  if (cursor) {
+    next = *cursor;
+    column = nextTableColumn(next);
+  }
   const Alien *shooter = nullptr;
   for (const Alien *alien : alienList_)
     if (alien->column == column && (!shooter || alien->row > shooter->row))
       shooter = alien;
+  if (cursor && (shooter || cfg_.advanceShotColumnOnMiss))
+    *cursor = next;
   if (!shooter)
     return;
 
