@@ -1,0 +1,98 @@
+#pragma once
+
+#include <space_invaders/config.hpp>
+#include <space_invaders/events.hpp>
+#include <space_invaders/objects.hpp>
+#include <space_invaders/rng.hpp>
+
+#include <engine/entity.hpp>
+#include <engine/events/commonEvents.hpp>
+#include <engine/events/eventManager.hpp>
+#include <engine/keyboardState.hpp>
+#include <engine/memory/objectAllocator.hpp>
+#include <engine/physics.hpp>
+
+#include <cstdint>
+#include <unordered_map>
+#include <vector>
+
+namespace invaders {
+
+/** All Space Invaders rules. Owns the three object pools, its own eventManager, an
+ *  inputMapper and a zero-gravity PhysicsSystem; it mutates the Scene passed to each call.
+ *  Scene storage itself is not pooled.
+ *
+ *  Sim thread only. Each handler is subscribed once, in the constructor. */
+class InvadersWorld {
+public:
+  InvadersWorld(Config config, AllocationMode mode, std::uint32_t seed);
+  ~InvadersWorld();
+  InvadersWorld(const InvadersWorld &) = delete;
+  InvadersWorld &operator=(const InvadersWorld &) = delete;
+  InvadersWorld(InvadersWorld &&) = delete;
+  InvadersWorld &operator=(InvadersWorld &&) = delete;
+
+  /** Spawns the turret and the rack and resets score, lives, bombs and state. */
+  void start(engine::Scene &, std::int64_t tick);
+  /** clear + next round + start. Safe any number of times. */
+  void reset(engine::Scene &, std::int64_t tick);
+  /** Destroys every game entity and every pooled object. */
+  void clear(engine::Scene &);
+  void step(engine::Scene &, const engine::KeyboardState &now,
+            const engine::KeyboardState &previous, std::int64_t tick, float dt);
+
+  engine::events::eventManager &events() noexcept { return events_; }
+  const Status &status() const noexcept { return status_; }
+  const Config &config() const noexcept { return cfg_; }
+  AllocationMode mode() const noexcept { return mode_; }
+
+  engine::EntityId turret() const noexcept { return turret_; }
+  bool turretAlive() const noexcept { return turretAlive_; }
+  /** Living aliens sorted by (row, column). */
+  std::vector<const Alien *> aliens() const;
+  const Alien *alienAt(int row, int column) const;
+  std::size_t playerBulletCount() const noexcept { return playerShots_.size(); }
+  std::size_t alienBulletCount() const noexcept { return enemyShots_.size(); }
+  std::vector<engine::EntityId> bulletEntities(BulletOwner) const;
+  int rackDirection() const noexcept { return direction_; }
+  PoolUsage poolUsage() const noexcept;
+
+  const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
+    return aliens_;
+  }
+  const engine::memory::objectAllocator<Bullet> &playerBulletAllocator() const noexcept {
+    return playerBullets_;
+  }
+  const engine::memory::objectAllocator<Bullet> &alienBulletAllocator() const noexcept {
+    return enemyBullets_;
+  }
+
+private:
+  void releaseObjects() noexcept;
+  void spawnTurret(engine::Scene &);
+  void spawnRack(engine::Scene &);
+
+  Config cfg_;
+  AllocationMode mode_;
+  Rng rng_;
+  engine::events::eventManager events_;
+  engine::events::inputMapper mapper_;
+  engine::PhysicsSystem physics_{0.f};
+
+  // Allocators come before the containers that hold pointers into them.
+  engine::memory::objectAllocator<Alien> aliens_;
+  engine::memory::objectAllocator<Bullet> playerBullets_;
+  engine::memory::objectAllocator<Bullet> enemyBullets_;
+  std::vector<Alien *> alienList_;
+  std::unordered_map<engine::EntityId, Alien *> alienByEntity_;
+  std::vector<Bullet *> playerShots_;
+  std::vector<Bullet *> enemyShots_;
+  std::unordered_map<engine::EntityId, Bullet *> bulletByEntity_;
+
+  Status status_;
+  engine::EntityId turret_ = 0;
+  bool turretAlive_ = false;
+  int direction_ = 1;
+};
+
+} // namespace invaders

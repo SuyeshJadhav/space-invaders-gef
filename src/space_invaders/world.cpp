@@ -1,0 +1,145 @@
+#include <space_invaders/world.hpp>
+
+#include <space_invaders/rules.hpp>
+
+#include <engine/log.hpp>
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace invaders {
+
+namespace {
+
+template <class T>
+engine::memory::objectAllocator<T> makeAllocator(AllocationMode mode, std::size_t capacity) {
+  if (mode == AllocationMode::Pool)
+    return engine::memory::objectAllocator<T>(capacity);
+  return engine::memory::objectAllocator<T>();
+}
+
+engine::Color rowColor(int row) {
+  if (row == 0)
+    return {230, 90, 210, 255};
+  if (row <= 2)
+    return {90, 200, 240, 255};
+  return {240, 230, 90, 255};
+}
+
+} // namespace
+
+InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t seed)
+    : cfg_(config), mode_(mode), rng_(seed),
+      aliens_(makeAllocator<Alien>(
+          mode, static_cast<std::size_t>(config.rows) * static_cast<std::size_t>(config.columns))),
+      playerBullets_(makeAllocator<Bullet>(mode, config.maxPlayerBullets)),
+      enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)) {}
+
+InvadersWorld::~InvadersWorld() { releaseObjects(); }
+
+void InvadersWorld::releaseObjects() noexcept {
+  for (Alien *alien : alienList_)
+    aliens_.destroy(alien);
+  for (Bullet *bullet : playerShots_)
+    playerBullets_.destroy(bullet);
+  for (Bullet *bullet : enemyShots_)
+    enemyBullets_.destroy(bullet);
+  alienList_.clear();
+  alienByEntity_.clear();
+  playerShots_.clear();
+  enemyShots_.clear();
+  bulletByEntity_.clear();
+}
+
+void InvadersWorld::clear(engine::Scene &scene) {
+  for (const Alien *alien : alienList_)
+    scene.destroyEntity(alien->entity);
+  for (const Bullet *bullet : playerShots_)
+    scene.destroyEntity(bullet->entity);
+  for (const Bullet *bullet : enemyShots_)
+    scene.destroyEntity(bullet->entity);
+  if (turret_ != 0)
+    scene.destroyEntity(turret_);
+  turret_ = 0;
+  turretAlive_ = false;
+  releaseObjects();
+  status_.aliveAliens = 0;
+}
+
+void InvadersWorld::spawnTurret(engine::Scene &scene) {
+  turret_ = scene.createEntity();
+  scene.transform(turret_).position = cfg_.turretStart;
+  scene.addShape(turret_, engine::Shape{cfg_.turretSize, engine::Color{72, 220, 90, 255}});
+  scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
+  turretAlive_ = true;
+}
+
+void InvadersWorld::spawnRack(engine::Scene &scene) {
+  for (int row = 0; row < cfg_.rows; ++row) {
+    for (int column = 0; column < cfg_.columns; ++column) {
+      if (aliens_.full())
+        throw std::logic_error("InvadersWorld: alien pool is full; a restart leaked aliens");
+      const engine::EntityId entity = scene.createEntity();
+      scene.transform(entity).position =
+          cfg_.rackOrigin + glm::vec2{column * cfg_.cellPitch + (cfg_.cellPitch - cfg_.alienSize.x) / 2,
+                                      row * cfg_.cellPitch};
+      scene.addShape(entity, engine::Shape{cfg_.alienSize, rowColor(row)});
+      scene.addCollider(entity, engine::Collider{cfg_.alienSize});
+      Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row), entity});
+      alienList_.push_back(alien);
+      alienByEntity_.emplace(entity, alien);
+    }
+  }
+}
+
+void InvadersWorld::start(engine::Scene &scene, std::int64_t) {
+  const int round = status_.round;
+  status_ = Status{};
+  status_.round = round;
+  status_.lives = cfg_.lives;
+  status_.bombsLeft = cfg_.smartBombs;
+  direction_ = 1;
+  spawnTurret(scene);
+  spawnRack(scene);
+  status_.aliveAliens = static_cast<int>(alienList_.size());
+}
+
+void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
+  clear(scene);
+  ++status_.round;
+  start(scene, tick);
+}
+
+void InvadersWorld::step(engine::Scene &, const engine::KeyboardState &,
+                         const engine::KeyboardState &, std::int64_t, float) {}
+
+std::vector<const Alien *> InvadersWorld::aliens() const {
+  return std::vector<const Alien *>(alienList_.begin(), alienList_.end());
+}
+
+const Alien *InvadersWorld::alienAt(int row, int column) const {
+  for (const Alien *alien : alienList_)
+    if (alien->row == row && alien->column == column)
+      return alien;
+  return nullptr;
+}
+
+std::vector<engine::EntityId> InvadersWorld::bulletEntities(BulletOwner owner) const {
+  std::vector<engine::EntityId> ids;
+  const auto &list = owner == BulletOwner::Player ? playerShots_ : enemyShots_;
+  for (const Bullet *bullet : list)
+    ids.push_back(bullet->entity);
+  return ids;
+}
+
+PoolUsage InvadersWorld::poolUsage() const noexcept {
+  return PoolUsage{aliens_.pooled(),
+                   aliens_.size(),
+                   aliens_.capacity(),
+                   playerBullets_.size(),
+                   playerBullets_.capacity(),
+                   enemyBullets_.size(),
+                   enemyBullets_.capacity()};
+}
+
+} // namespace invaders
