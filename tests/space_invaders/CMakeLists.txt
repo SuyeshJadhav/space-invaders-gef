@@ -60,7 +60,17 @@ add_invaders_test(arcade_acceptance)
 add_invaders_test(shot_sweep)
 add_invaders_test(wave_freeze)
 add_invaders_test(wave_cleanup)
+add_invaders_test(optional_sprite_loader)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
+
+# Give the real loader one optional PNG at a time, using a copy of the shipped turret image.
+set(invaders_optional_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/optional_sprite_fixtures")
+foreach(sprite IN ITEMS saucer alien_blast player_blast bunker_cell)
+    configure_file("${PROJECT_SOURCE_DIR}/assets/space_invaders/turret.png"
+        "${invaders_optional_fixture_dir}/${sprite}/${sprite}.png" COPYONLY)
+endforeach()
+target_compile_definitions(invaders_optional_sprite_loader_tests PRIVATE
+    INVADERS_OPTIONAL_FIXTURE_DIR="${invaders_optional_fixture_dir}")
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.
 add_test(NAME invaders_help COMMAND space_invaders --help)
