@@ -193,17 +193,20 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     // A shot can cross a bunker and leave the field in the same tick.
     resolveBunkerHits(scene, tick, dt);
     despawnBullets(scene);
-    updateRack(scene, tick);
-    // A launch already due gets first use of a newly freed Squiggly slot.
-    const bool saucerWaiting = !saucerActive() && saucerTimer_ <= 0;
-    if (saucerWaiting)
-      updateSaucer(scene);
-    updateAlienFire(scene, tick);
-    if (!saucerWaiting)
-      updateSaucer(scene);
+    if (!frozen()) {
+      updateRack(scene, tick);
+      // A launch already due gets first use of a newly freed Squiggly slot.
+      const bool saucerWaiting = !saucerActive() && saucerTimer_ <= 0;
+      if (saucerWaiting)
+        updateSaucer(scene);
+      updateAlienFire(scene, tick);
+      if (!saucerWaiting)
+        updateSaucer(scene);
+    }
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);
+  updatePlayerBlowUp(scene, tick);
   refreshHud(scene);
 }
 

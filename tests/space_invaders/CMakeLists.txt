@@ -55,6 +55,7 @@ add_invaders_test(saucer_slot)
 add_invaders_test(saucer_timer)
 add_invaders_test(saucer_payout)
 add_invaders_test(effects)
+add_invaders_test(blowup)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.

@@ -63,6 +63,7 @@ public:
 
   engine::EntityId turret() const noexcept { return turret_; }
   bool turretAlive() const noexcept { return turretAlive_; }
+  bool frozen() const noexcept { return cfg_.freezeWhilePlayerDead && !turretAlive_ && turret_ != 0; }
   /** Living aliens sorted by (row, column). */
   std::vector<const Alien *> aliens() const;
   const Alien *alienAt(int row, int column) const;
@@ -119,6 +120,7 @@ private:
   void spawnEffect(engine::Scene &, EffectKind, glm::vec2 position, glm::vec2 size,
                    std::int64_t tick);
   void updateEffects(engine::Scene &, std::int64_t tick);
+  void updatePlayerBlowUp(engine::Scene &, std::int64_t tick);
   void updateRack(engine::Scene &, std::int64_t tick);
   void onRoundEnded(const RoundEnded &);
   void onCollision(engine::Scene &, const engine::events::collisionEvent &);
@@ -164,6 +166,7 @@ private:
   Status status_;
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
+  std::int64_t blowUpUntil_ = 0;
   int playerShotsEnded_ = 0;
   int direction_ = 1;
   glm::vec2 rackRef_{};

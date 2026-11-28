@@ -1,5 +1,6 @@
 #include <space_invaders/world.hpp>
 
+#include <algorithm>
 #include <vector>
 
 namespace invaders {
@@ -33,6 +34,23 @@ void InvadersWorld::updateEffects(engine::Scene &scene, std::int64_t tick) {
     effects_.destroy(effect);
     return true;
   });
+}
+
+void InvadersWorld::updatePlayerBlowUp(engine::Scene &scene, std::int64_t tick) {
+  if (turretAlive_ || turret_ == 0)
+    return;
+  auto *shape = scene.getShape(turret_);
+  if (!shape)
+    return;
+  if (tick >= blowUpUntil_) {
+    scene.removeShape(turret_);
+    return;
+  }
+  const auto elapsed = cfg_.playerBlowUpTicks - (blowUpUntil_ - tick);
+  const auto frameTicks = std::max<std::int64_t>(1, cfg_.blowUpFrameTicks);
+  shape->flipX = (elapsed / frameTicks) % 2 != 0;
+  if (!shape->texture) // Solid rectangles need a colour change for the frame swap to show.
+    shape->color.g = shape->flipX ? 160 : 80;
 }
 
 } // namespace invaders

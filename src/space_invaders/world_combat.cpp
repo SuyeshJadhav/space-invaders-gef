@@ -1,6 +1,7 @@
 #include <space_invaders/world.hpp>
 
 #include <space_invaders/arcade_rules.hpp>
+#include <space_invaders/rules.hpp>
 
 #include <engine/log.hpp>
 
@@ -107,7 +108,8 @@ void InvadersWorld::onPlayerHit(engine::Scene &scene, const PlayerHit &event) {
     return;
   --status_.lives;
   turretAlive_ = false;
-  scene.removeShape(turret_);
+  blowUpUntil_ = events_.now() + cfg_.playerBlowUpTicks;
+  scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{255, 80, 40, 255}, std::nullopt));
   scene.removeCollider(turret_);
   clearAlienBullets(scene);
   engine::log::info("invaders: player hit lives={}", status_.lives);
@@ -125,6 +127,7 @@ void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &e
   scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{72, 220, 90, 255}, sprites_.turret));
   scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
   turretAlive_ = true;
+  nextRackTick_ = events_.now() + rackStepInterval(status_.aliveAliens);
   fireHoldUntil_ = events_.now() + cfg_.alienFireStartDelayTicks;
   engine::log::info("invaders: player respawned lives={}", status_.lives);
 }
