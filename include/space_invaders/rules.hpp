@@ -27,6 +27,8 @@ struct RackMove {
  *  otherwise a drop and a reversal. */
 RackMove planRackStep(float leftmostX, float rightmostEdge, int direction,
                       const Config &) noexcept;
+RackMove planRackStep(float leftmostX, float rightmostEdge, int direction, float stepX,
+                      const Config &) noexcept;
 
 /** Picks one column out of a non-empty list. Implemented with the Rng. */
 int pickShooterColumn(const std::vector<int> &columns, Rng &);

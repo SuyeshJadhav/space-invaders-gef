@@ -32,7 +32,12 @@ float alienBulletSpeedFor(int alive, const Config &config) noexcept {
 
 RackMove planRackStep(float leftmostX, float rightmostEdge, int direction,
                       const Config &config) noexcept {
-  const float dx = static_cast<float>(direction) * config.rackStepX;
+  return planRackStep(leftmostX, rightmostEdge, direction, config.rackStepX, config);
+}
+
+RackMove planRackStep(float leftmostX, float rightmostEdge, int direction, float stepX,
+                      const Config &config) noexcept {
+  const float dx = static_cast<float>(direction) * stepX;
   const float left = config.fieldOrigin.x;
   const float right = config.fieldOrigin.x + config.fieldSize.x;
   const bool fits = direction > 0 ? rightmostEdge + dx <= right : leftmostX + dx >= left;

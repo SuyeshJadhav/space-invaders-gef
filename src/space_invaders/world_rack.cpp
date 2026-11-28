@@ -1,5 +1,6 @@
 #include <space_invaders/world.hpp>
 
+#include <space_invaders/arcade_rules.hpp>
 #include <space_invaders/rules.hpp>
 
 #include <engine/log.hpp>
@@ -20,13 +21,16 @@ void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
     leftmost = std::min(leftmost, x);
     rightmost = std::max(rightmost, x + cfg_.alienSize.x);
   }
-  const RackMove move = planRackStep(leftmost, rightmost, direction_, cfg_);
+  const float stepX = rackStepXFor(status_.aliveAliens, cfg_);
+  const RackMove move = planRackStep(leftmost, rightmost, direction_, stepX, cfg_);
+  const glm::vec2 delta{move.dx, move.dy};
+  rackRef_ += delta;
   direction_ = move.direction;
   bool invaded = false;
   frameB_ = !frameB_; // the two-frame wiggle: every step shows the other animation frame
   for (const Alien *alien : alienList_) {
     glm::vec2 &position = scene.transform(alien->entity).position;
-    position += glm::vec2{move.dx, move.dy};
+    position += delta;
     invaded = invaded || position.y + cfg_.alienSize.y >= cfg_.turretStart.y;
     if (engine::Shape *shape = scene.getShape(alien->entity))
       shape->texture = alienTexture(alien->row);

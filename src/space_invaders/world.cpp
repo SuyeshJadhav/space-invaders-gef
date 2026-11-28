@@ -112,14 +112,14 @@ std::optional<engine::TextureId> InvadersWorld::alienTexture(int row) const {
 
 void InvadersWorld::spawnRack(engine::Scene &scene) {
   frameB_ = false; // every new rack starts on frame A
+  rackRef_ = cfg_.rackOrigin + glm::vec2{(cfg_.cellPitch - cfg_.alienSize.x) / 2, 0.f};
   for (int row = 0; row < cfg_.rows; ++row) {
     for (int column = 0; column < cfg_.columns; ++column) {
       if (aliens_.full())
         throw std::logic_error("InvadersWorld: alien pool is full; a restart leaked aliens");
       const engine::EntityId entity = scene.createEntity();
       scene.transform(entity).position =
-          cfg_.rackOrigin + glm::vec2{column * cfg_.cellPitch + (cfg_.cellPitch - cfg_.alienSize.x) / 2,
-                                      row * cfg_.cellPitch};
+          rackRef_ + glm::vec2{column * cfg_.cellPitch, row * cfg_.cellPitch};
       scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row), alienTexture(row)));
       scene.addCollider(entity, engine::Collider{cfg_.alienSize});
       Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row), entity});

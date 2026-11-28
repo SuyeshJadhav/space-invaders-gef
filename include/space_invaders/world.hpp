@@ -68,6 +68,8 @@ public:
   std::size_t alienBulletCount() const noexcept { return enemyShots_.size(); }
   std::vector<engine::EntityId> bulletEntities(BulletOwner) const;
   int rackDirection() const noexcept { return direction_; }
+  /** Top-left of slot (0, 0), even when that slot is empty. */
+  glm::vec2 rackReference() const noexcept { return rackRef_; }
   PoolUsage poolUsage() const noexcept;
 
   const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
@@ -126,6 +128,7 @@ private:
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
   int direction_ = 1;
+  glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;
   std::int64_t nextFireTick_ = 0;
   int bombChord_ = -1;
