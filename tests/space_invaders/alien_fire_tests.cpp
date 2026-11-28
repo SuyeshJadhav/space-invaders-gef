@@ -38,6 +38,22 @@ int main() {
         restarted[0].column == 0);
     req(restarted[1].kind == ShotKind::Squiggly && restarted[1].column == 10);
 
+    Config alternate = arcadeFireConfig();
+    alternate.shotTaskPeriodTicks = 5;
+    alternate.rollingShotPhaseTick = 2;
+    alternate.shotTableColumnOneIsLeftmost = false;
+    alternate.reloadRates = {1, 1, 1, 1, 1};
+    Harness scheduled(alternate);
+    scheduled.idle(75);
+    const auto scheduledShots = scheduled.world.alienShots();
+    req(scheduledShots.size() == 3);
+    req(scheduledShots[0].kind == ShotKind::Rolling && scheduledShots[0].firedTick == 62 &&
+        scheduledShots[0].column == 5);
+    req(scheduledShots[1].kind == ShotKind::Plunger && scheduledShots[1].firedTick == 68 &&
+        scheduledShots[1].column == 10);
+    req(scheduledShots[2].kind == ShotKind::Squiggly && scheduledShots[2].firedTick == 74 &&
+        scheduledShots[2].column == 0);
+
     Harness one(arcadeFireConfig());
     for (int i = 0; i < 2000; ++i) {
       one.idle(1);

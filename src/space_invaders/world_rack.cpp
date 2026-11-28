@@ -46,7 +46,10 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
   if (enemyShots_.size() >= cfg_.maxAlienBullets || enemyBullets_.full())
     return;
 
-  const ShotKind kind = shotKindForTick(tick, cfg_);
+  const auto scheduledKind = shotKindForTick(tick, cfg_);
+  if (!scheduledKind)
+    return;
+  const ShotKind kind = *scheduledKind;
   if (kind == ShotKind::Plunger && status_.aliveAliens <= 1)
     return;
   std::vector<int> otherLiveSteps;
@@ -78,7 +81,7 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
   ColumnCursor next{};
   if (cursor) {
     next = *cursor;
-    column = nextTableColumn(next);
+    column = nextTableColumn(next, cfg_);
   }
   const Alien *shooter = nullptr;
   for (const Alien *alien : alienList_)

@@ -4,18 +4,32 @@
 
 namespace invaders {
 
+namespace {
+
+constexpr int kShotKindCount = static_cast<int>(ShotKind::Squiggly) + 1;
+
+int shotTaskPeriod(const Config &config) noexcept {
+  return std::max(kShotKindCount, config.shotTaskPeriodTicks);
+}
+
+} // namespace
+
 int reloadRateForScore(int score, const Config &config) noexcept {
   const auto &limits = config.reloadScoreLimits;
   return config.reloadRates[std::lower_bound(limits.begin(), limits.end(), score) - limits.begin()];
 }
 
-ShotKind shotKindForTick(std::int64_t tick, const Config &) noexcept {
-  // ASSUMPTION: the three shot tasks start with Rolling at tick zero.
-  return static_cast<ShotKind>(tick % 3);
+std::optional<ShotKind> shotKindForTick(std::int64_t tick, const Config &config) noexcept {
+  const auto period = shotTaskPeriod(config);
+  const auto phase = (tick % period - config.rollingShotPhaseTick % period) % period;
+  const auto slot = phase < 0 ? phase + period : phase;
+  if (slot >= kShotKindCount)
+    return std::nullopt;
+  return static_cast<ShotKind>(slot);
 }
 
 int shotSteps(std::int64_t firedTick, std::int64_t now, const Config &config) noexcept {
-  return static_cast<int>((now - firedTick) / std::max(1, config.shotTaskPeriodTicks));
+  return static_cast<int>((now - firedTick) / shotTaskPeriod(config));
 }
 
 bool reloadAllows(const std::vector<int> &otherLiveSteps, int reloadRate) noexcept {
@@ -23,10 +37,10 @@ bool reloadAllows(const std::vector<int> &otherLiveSteps, int reloadRate) noexce
                      [reloadRate](int steps) { return steps >= reloadRate; });
 }
 
-int nextTableColumn(ColumnCursor &cursor) noexcept {
-  const int column = kShotColumnTable[cursor.index] - 1;
+int nextTableColumn(ColumnCursor &cursor, const Config &config) noexcept {
+  const int column = kShotColumnTable[cursor.index];
   cursor.index = cursor.index == cursor.last ? cursor.first : cursor.index + 1;
-  return column;
+  return config.shotTableColumnOneIsLeftmost ? column - 1 : config.columns - column;
 }
 
 int columnUnder(float x, float rackLeftX, const Config &config) noexcept {

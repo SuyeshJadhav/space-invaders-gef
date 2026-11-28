@@ -34,9 +34,11 @@ struct Config {
   int smartBombColumns = 3;
 
   std::int64_t alienFireStartDelayTicks = 60; // ASSUMPTION: 60 game loops = 1 second.
-  int shotTaskPeriodTicks = 3; // ROM runs each of its 3 shot tasks once every 3 loops.
+  int shotTaskPeriodTicks = 3; // ROM: each task runs once per 3 loops. Minimum 3 ticks.
+  int rollingShotPhaseTick = 0; // ASSUMPTION: Rolling runs in the first slot of each cycle.
+  bool shotTableColumnOneIsLeftmost = true; // ASSUMPTION: native column 1 maps to the left edge.
   bool advanceShotColumnOnMiss = false; // ROM table advances on firing, per the spec.
-  // ROM score thresholds map directly to points. Each reload step takes 3 ticks.
+  // ROM score thresholds map directly to points. Each reload step takes one task cycle.
   std::array<int, 4> reloadScoreLimits{200, 1000, 2000, 3000};
   std::array<int, 5> reloadRates{48, 16, 11, 8, 7};
 
