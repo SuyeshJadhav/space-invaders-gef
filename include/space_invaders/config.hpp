@@ -51,6 +51,8 @@ struct Config {
   bool saucerEnabled = true;
   std::int64_t saucerIntervalTicks = 1536; // ROM: 0x0600 loops, one tick per loop.
   int saucerMinAliens = 8; // ROM: 8 living aliens minimum.
+  bool saucerTimerPausesInFlight = true; // ASSUMPTION: flight does not advance the countdown.
+  bool saucerTimerRearmsBelowMinAliens = true; // ASSUMPTION: restart an expired timer below the minimum.
   float saucerSpeedX = 8; // ASSUMPTION: 2 native px per loop × 4 units/px.
   glm::vec2 saucerSize{64, 28}; // ASSUMPTION: 16 × 7 native px × 4 units/px.
   float saucerY = 92; // ASSUMPTION: field origin 28 + 16 native px × 4 units/px.

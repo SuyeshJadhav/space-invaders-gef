@@ -81,6 +81,7 @@ public:
   bool saucerActive() const noexcept { return saucer_ != 0; }
   engine::EntityId saucer() const noexcept { return saucer_; }
   int saucerDirection() const noexcept { return saucerDir_; }
+  std::int64_t saucerTicksRemaining() const noexcept { return saucerTimer_; }
   int lastSaucerPrize() const noexcept { return lastSaucerPrize_; }
   PoolUsage poolUsage() const noexcept;
 

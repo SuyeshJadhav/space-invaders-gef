@@ -7,21 +7,25 @@ namespace invaders {
 void InvadersWorld::updateSaucer(engine::Scene &scene) {
   if (!cfg_.saucerEnabled)
     return;
+  const bool flying = saucerActive();
+  const bool timerEligible = saucerTimerRuns(rackRef_.y, cfg_);
+  if (timerEligible && saucerTimer_ > 0 && (!flying || !cfg_.saucerTimerPausesInFlight))
+    --saucerTimer_;
+
   const float left = cfg_.fieldOrigin.x;
   const float right = left + cfg_.fieldSize.x;
-  if (saucerActive()) {
+  if (flying) {
     auto &x = scene.transform(saucer_).position.x;
     x += saucerDir_ * cfg_.saucerSpeedX;
     if (x < left || x + cfg_.saucerSize.x > right)
       removeSaucer(scene);
     return;
   }
-  if (!saucerTimerRuns(rackRef_.y, cfg_))
-    return;
-  if (saucerTimer_ > 0 && --saucerTimer_ > 0)
+  if (!timerEligible || saucerTimer_ > 0)
     return;
   if (status_.aliveAliens < cfg_.saucerMinAliens) {
-    saucerTimer_ = cfg_.saucerIntervalTicks;
+    if (cfg_.saucerTimerRearmsBelowMinAliens)
+      saucerTimer_ = cfg_.saucerIntervalTicks;
     return;
   }
   if (std::ranges::any_of(enemyShots_, [](const Bullet *bullet) {
