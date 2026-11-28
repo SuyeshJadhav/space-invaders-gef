@@ -186,8 +186,13 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     resolveBunkerHits(scene, dt);
     despawnBullets(scene);
     updateRack(scene, tick);
+    // A launch already due gets first use of a newly freed Squiggly slot.
+    const bool saucerWaiting = !saucerActive() && saucerTimer_ <= 0;
+    if (saucerWaiting)
+      updateSaucer(scene);
     updateAlienFire(scene, tick);
-    updateSaucer(scene);
+    if (!saucerWaiting)
+      updateSaucer(scene);
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);
