@@ -131,8 +131,10 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
 
 void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   const int round = status_.round;
+  const int hiScore = status_.hiScore;
   status_ = Status{};
   status_.round = round;
+  status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
   direction_ = 1;

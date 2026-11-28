@@ -1,5 +1,7 @@
 #include <space_invaders/world.hpp>
 
+#include <space_invaders/arcade_rules.hpp>
+
 #include <engine/log.hpp>
 
 #include <algorithm>
@@ -107,14 +109,23 @@ void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &e
   engine::log::info("invaders: player respawned lives={}", status_.lives);
 }
 
+void InvadersWorld::addScore(int points) {
+  status_.score += points;
+  status_.hiScore = std::max(status_.hiScore, status_.score);
+  if (extraLifeDue(status_.score, status_.extraLifeAwarded, cfg_)) {
+    ++status_.lives;
+    status_.extraLifeAwarded = true;
+  }
+}
+
 void InvadersWorld::onAlienKilled(engine::Scene &scene, const AlienKilled &event) {
   const auto it = alienByEntity_.find(event.alien);
   if (it == alienByEntity_.end() || status_.state != RoundState::Playing)
     return; // already dead: one kill, one score
   Alien *alien = it->second;
-  status_.score += alien->points;
   const int row = alien->row;
   const int points = alien->points;
+  addScore(points);
   scene.destroyEntity(alien->entity);
   alienByEntity_.erase(it);
   alienList_.erase(std::remove(alienList_.begin(), alienList_.end(), alien), alienList_.end());

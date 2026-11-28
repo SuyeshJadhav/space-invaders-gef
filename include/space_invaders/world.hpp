@@ -92,6 +92,7 @@ private:
   void onRoundEnded(const RoundEnded &);
   void onCollision(engine::Scene &, const engine::events::collisionEvent &);
   void onAlienKilled(engine::Scene &, const AlienKilled &);
+  void addScore(int points);
   void onWaveCleared(const WaveCleared &);
   void onPlayerHit(engine::Scene &, const PlayerHit &);
   void onPlayerRespawn(engine::Scene &, const PlayerRespawn &);

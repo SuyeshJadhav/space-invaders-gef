@@ -32,6 +32,9 @@ struct Status {
   RoundState state = RoundState::Playing;
   int aliveAliens = 0;
   int round = 0;
+  int wave = 1;
+  int hiScore = 0;
+  bool extraLifeAwarded = false;
 };
 
 /** Live objects and capacities of the three allocators (capacity is SIZE_MAX in heap mode). */
