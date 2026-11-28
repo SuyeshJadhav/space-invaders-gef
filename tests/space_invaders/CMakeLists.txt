@@ -38,3 +38,24 @@ add_invaders_test(hud)
 add_test(NAME invaders_help COMMAND space_invaders --help)
 add_test(NAME invaders_bad_option COMMAND space_invaders --bogus)
 set_tests_properties(invaders_bad_option PROPERTIES WILL_FAIL TRUE)
+
+# Headless real-app probe, pool and heap mode. Linux/GCC only (it wraps a C symbol at link
+# time); it needs no network, so no unshare or ip.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+        AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_FOUND)
+        add_executable(invaders_smoke_probe invaders_smoke.cpp
+            "${PROJECT_SOURCE_DIR}/src/space_invaders/app/main.cpp" ${INVADERS_APP_SOURCES})
+        target_link_libraries(invaders_smoke_probe PRIVATE space_invaders_core SDL3::SDL3)
+        target_compile_definitions(invaders_smoke_probe PRIVATE main=game_main
+            ${INVADERS_APP_DEFINITIONS})
+        target_link_options(invaders_smoke_probe PRIVATE "-Wl,--wrap=SDL_GetKeyboardState")
+        add_test(NAME invaders_app_smoke
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/invaders_smoke.py"
+                --probe "$<TARGET_FILE:invaders_smoke_probe>")
+        set_tests_properties(invaders_app_smoke PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE LABELS app)
+    else()
+        message(STATUS "Invaders app smoke skipped: Python3 is required")
+    endif()
+endif()
