@@ -2,8 +2,11 @@
 
 #include <space_invaders/rules.hpp>
 
+#include <engine/log.hpp>
+
 #include <algorithm>
 #include <limits>
+#include <set>
 
 namespace invaders {
 
@@ -28,6 +31,36 @@ void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
   if (invaded)
     events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, tick);
+}
+
+void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
+  if (!cfg_.alienFireEnabled || alienList_.empty() || tick < nextFireTick_)
+    return;
+  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
+  // The count limit holds in heap mode too, where full() is never true.
+  if (enemyShots_.size() >= cfg_.maxAlienBullets || enemyBullets_.full())
+    return;
+  std::set<int> living;
+  for (const Alien *alien : alienList_)
+    living.insert(alien->column);
+  const std::vector<int> columns(living.begin(), living.end());
+  const int column = pickShooterColumn(columns, rng_);
+  const Alien *shooter = nullptr;
+  for (const Alien *alien : alienList_)
+    if (alien->column == column && (!shooter || alien->row > shooter->row))
+      shooter = alien;
+  const glm::vec2 position = scene.transform(shooter->entity).position;
+  const engine::EntityId entity = scene.createEntity();
+  scene.transform(entity).position = {position.x + (cfg_.alienSize.x - cfg_.alienBulletSize.x) / 2,
+                                      position.y + cfg_.alienSize.y + 1.f};
+  scene.addRigidBody(
+      entity, engine::RigidBody{{0.f, alienBulletSpeedFor(status_.aliveAliens, cfg_)}});
+  scene.addShape(entity, engine::Shape{cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}});
+  scene.addCollider(entity, engine::Collider{cfg_.alienBulletSize});
+  Bullet *bullet = enemyBullets_.create(Bullet{BulletOwner::Alien, entity});
+  enemyShots_.push_back(bullet);
+  bulletByEntity_.emplace(entity, bullet);
+  engine::log::info("invaders: alien shot column={}", column);
 }
 
 } // namespace invaders

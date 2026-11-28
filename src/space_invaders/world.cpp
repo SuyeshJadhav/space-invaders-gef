@@ -48,6 +48,10 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       [this](const AlienKilled &event, engine::Scene &scene) { onAlienKilled(scene, event); });
   events_.subscribe<WaveCleared>(
       [this](const WaveCleared &event, engine::Scene &) { onWaveCleared(event); });
+  events_.subscribe<PlayerHit>(
+      [this](const PlayerHit &event, engine::Scene &scene) { onPlayerHit(scene, event); });
+  events_.subscribe<PlayerRespawn>(
+      [this](const PlayerRespawn &event, engine::Scene &scene) { onPlayerRespawn(scene, event); });
 }
 
 InvadersWorld::~InvadersWorld() { releaseObjects(); }
@@ -118,6 +122,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   spawnRack(scene);
   status_.aliveAliens = static_cast<int>(alienList_.size());
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
+  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
 }
 
 void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
@@ -139,6 +144,7 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     physics_.step(scene, dt);
     despawnBullets(scene);
     updateRack(scene, tick);
+    updateAlienFire(scene, tick);
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);

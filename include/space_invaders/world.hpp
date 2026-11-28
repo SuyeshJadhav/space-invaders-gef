@@ -83,6 +83,10 @@ private:
   void onCollision(engine::Scene &, const engine::events::collisionEvent &);
   void onAlienKilled(engine::Scene &, const AlienKilled &);
   void onWaveCleared(const WaveCleared &);
+  void onPlayerHit(engine::Scene &, const PlayerHit &);
+  void onPlayerRespawn(engine::Scene &, const PlayerRespawn &);
+  void updateAlienFire(engine::Scene &, std::int64_t tick);
+  void clearAlienBullets(engine::Scene &);
 
   Config cfg_;
   AllocationMode mode_;
@@ -106,6 +110,7 @@ private:
   bool turretAlive_ = false;
   int direction_ = 1;
   std::int64_t nextRackTick_ = 0;
+  std::int64_t nextFireTick_ = 0;
   bool leftHeld_ = false;
   bool rightHeld_ = false;
   bool restartPending_ = false;

@@ -28,7 +28,45 @@ void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::coll
       events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, events_.now());
       return;
     }
+    if (bullet && bullet->owner == BulletOwner::Alien && turretAlive_ && second == turret_) {
+      destroyBullet(scene, bullet);
+      events_.raise(PlayerHit{{}, status_.round}, events_.now());
+      return;
+    }
   }
+}
+
+void InvadersWorld::clearAlienBullets(engine::Scene &scene) {
+  const std::vector<Bullet *> shots = enemyShots_;
+  for (Bullet *bullet : shots)
+    destroyBullet(scene, bullet);
+}
+
+void InvadersWorld::onPlayerHit(engine::Scene &scene, const PlayerHit &event) {
+  // Stale (restart), duplicate (two hits in one tick) and post-game hits are ignored.
+  if (event.round != status_.round || !turretAlive_ || status_.state != RoundState::Playing)
+    return;
+  --status_.lives;
+  turretAlive_ = false;
+  scene.removeShape(turret_);
+  scene.removeCollider(turret_);
+  clearAlienBullets(scene);
+  engine::log::info("invaders: player hit lives={}", status_.lives);
+  if (status_.lives <= 0)
+    events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, events_.now());
+  else
+    events_.raise(PlayerRespawn{{}, status_.round}, events_.now() + cfg_.respawnDelayTicks);
+}
+
+void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &event) {
+  if (event.round != status_.round || status_.state != RoundState::Playing || turretAlive_ ||
+      turret_ == 0)
+    return;
+  scene.transform(turret_).position = cfg_.turretStart;
+  scene.addShape(turret_, engine::Shape{cfg_.turretSize, engine::Color{72, 220, 90, 255}});
+  scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
+  turretAlive_ = true;
+  engine::log::info("invaders: player respawned lives={}", status_.lives);
 }
 
 void InvadersWorld::onAlienKilled(engine::Scene &scene, const AlienKilled &event) {
