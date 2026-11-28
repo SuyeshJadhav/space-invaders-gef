@@ -81,14 +81,27 @@ int main() {
     }
     req(s.world.status().lives == 0 && s.world.status().state == RoundState::Lost &&
         !s.world.turretAlive());
-    // stale_respawn_ignored_after_restart
+    // stale_respawn_ignored_after_restart: a respawn queued in round 0 (due at tick 120) must not
+    // revive the turret that was hit again in round 1 (own respawn due about 120 ticks later).
+    // Without the round check on PlayerRespawn the stale event brings the turret back at tick 120.
     Harness t(quietConfig());
     t.world.events().raise(PlayerHit{{}, 0}, t.tick);
     t.idle(10);
     t.step(K(SC::SDL_SCANCODE_R));
-    t.idle(150);
-    req(t.world.status().lives == 3 && t.world.status().round == 1 && t.world.status().score == 0);
-    req(t.world.status().state == RoundState::Playing && t.world.turretAlive());
+    t.idle(1); // the restart is handled on the next tick
+    req(t.world.status().round == 1 && t.world.status().lives == 3 && t.world.turretAlive());
+    t.idle(40);
+    t.world.events().raise(PlayerHit{{}, 1}, t.tick);
+    t.idle(1);
+    req(t.world.status().lives == 2 && !t.world.turretAlive());
+    t.idle(80); // past the stale respawn's due tick (120); the round-1 respawn is not due yet
+    req(t.tick > 125 && t.tick < 160);
+    req(!t.world.turretAlive());
+    req(t.scene.colliders().size() == 55); // no turret collider yet: 55 aliens only
+    t.idle(60); // past the round-1 respawn's own due tick
+    req(t.world.turretAlive());
+    req(t.world.status().lives == 2 && t.world.status().round == 1 && t.world.status().score == 0);
+    req(t.world.status().state == RoundState::Playing);
     req(t.scene.colliders().size() == 56); // exactly one turret
   });
 }
