@@ -5,12 +5,14 @@
 namespace invaders {
 
 void InvadersWorld::startWave(engine::Scene &scene, std::int64_t tick) {
-  clearBunkers(scene);
   removeSaucer(scene);
   saucerTimer_ = cfg_.saucerIntervalTicks;
   direction_ = 1;
   spawnRack(scene);
-  spawnBunkers(scene);
+  if (status_.wave == 1 || cfg_.redrawBunkersEachWave) {
+    clearBunkers(scene);
+    spawnBunkers(scene);
+  }
   status_.aliveAliens = static_cast<int>(alienList_.size());
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
   fireHoldUntil_ = tick + cfg_.alienFireStartDelayTicks;

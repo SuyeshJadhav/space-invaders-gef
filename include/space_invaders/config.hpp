@@ -67,6 +67,7 @@ struct Config {
   float bunkerPitchX = 180;
   int bunkerSplash = 1; // ASSUMPTION: 1 cell of splash around the hit yields a 3×3 grid.
   bool rackErasesBunkers = true; // ASSUMPTION: rack contact erodes shields.
+  bool redrawBunkersEachWave = true; // ASSUMPTION: player-one shields redraw with each new rack.
 
   std::size_t maxEffects = 8; // Effects pool capacity chosen for this game.
   std::int64_t alienBlastTicks = 16; // ASSUMPTION: 16 loops, one tick per loop.
