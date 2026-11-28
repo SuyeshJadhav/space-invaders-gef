@@ -67,6 +67,7 @@ add_invaders_test(bomb_restart)
 add_invaders_test(arcade_config)
 add_invaders_test(opening_shot)
 add_invaders_test(clear_respawn)
+add_invaders_test(default_shot_columns)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # Give the real loader one optional PNG at a time, using a copy of the shipped turret image.
