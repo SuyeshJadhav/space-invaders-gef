@@ -55,7 +55,7 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
                                       position.y + cfg_.alienSize.y + 1.f};
   scene.addRigidBody(
       entity, engine::RigidBody{{0.f, alienBulletSpeedFor(status_.aliveAliens, cfg_)}});
-  scene.addShape(entity, engine::Shape{cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}});
+  scene.addShape(entity, makeShape(cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}, sprites_.alienBullet));
   scene.addCollider(entity, engine::Collider{cfg_.alienBulletSize});
   Bullet *bullet = enemyBullets_.create(Bullet{BulletOwner::Alien, entity});
   enemyShots_.push_back(bullet);

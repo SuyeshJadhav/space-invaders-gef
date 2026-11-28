@@ -98,7 +98,7 @@ void InvadersWorld::clear(engine::Scene &scene) {
 void InvadersWorld::spawnTurret(engine::Scene &scene) {
   turret_ = scene.createEntity();
   scene.transform(turret_).position = cfg_.turretStart;
-  scene.addShape(turret_, engine::Shape{cfg_.turretSize, engine::Color{72, 220, 90, 255}});
+  scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{72, 220, 90, 255}, sprites_.turret));
   scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
   turretAlive_ = true;
 }
@@ -112,7 +112,8 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
       scene.transform(entity).position =
           cfg_.rackOrigin + glm::vec2{column * cfg_.cellPitch + (cfg_.cellPitch - cfg_.alienSize.x) / 2,
                                       row * cfg_.cellPitch};
-      scene.addShape(entity, engine::Shape{cfg_.alienSize, rowColor(row)});
+      scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row),
+                                       sprites_.alien[static_cast<std::size_t>(spriteBandForRow(row))]));
       scene.addCollider(entity, engine::Collider{cfg_.alienSize});
       Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row), entity});
       alienList_.push_back(alien);

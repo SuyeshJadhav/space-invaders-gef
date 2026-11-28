@@ -101,7 +101,7 @@ void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &e
       turret_ == 0)
     return;
   scene.transform(turret_).position = cfg_.turretStart;
-  scene.addShape(turret_, engine::Shape{cfg_.turretSize, engine::Color{72, 220, 90, 255}});
+  scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{72, 220, 90, 255}, sprites_.turret));
   scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
   turretAlive_ = true;
   engine::log::info("invaders: player respawned lives={}", status_.lives);

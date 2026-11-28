@@ -5,6 +5,7 @@
 #include <space_invaders/hud.hpp>
 #include <space_invaders/objects.hpp>
 #include <space_invaders/rng.hpp>
+#include <space_invaders/sprites.hpp>
 
 #include <engine/entity.hpp>
 #include <engine/events/commonEvents.hpp>
@@ -46,6 +47,9 @@ public:
   /** Fires the turret's shot if allowed: Playing, turret alive and fewer than
    *  maxPlayerBullets live (and the pool not full). Returns whether a shot was created. */
   bool tryFirePlayer(engine::Scene &, std::int64_t tick);
+  /** Sets the textures used by objects created from now on (call before start(); restarts
+   *  reuse them). Without it every object is a solid-colour rectangle. */
+  void setSprites(const SpriteSet &sprites) { sprites_ = sprites; }
   /** Creates the HUD text entities. The ids survive clear() and reset(), because the
    *  renderer caches text by EntityId. */
   void attachHud(engine::Scene &, engine::FontId);
@@ -98,6 +102,7 @@ private:
 
   Config cfg_;
   AllocationMode mode_;
+  SpriteSet sprites_;
   Rng rng_;
   engine::events::eventManager events_;
   engine::events::inputMapper mapper_;

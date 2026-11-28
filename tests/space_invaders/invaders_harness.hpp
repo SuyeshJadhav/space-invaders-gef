@@ -1,5 +1,6 @@
 #pragma once
 
+#include <space_invaders/sprites.hpp>
 #include <space_invaders/world.hpp>
 
 #include <engine/entity.hpp>
@@ -34,8 +35,10 @@ struct Harness {
 
   explicit Harness(invaders::Config config,
                    invaders::AllocationMode mode = invaders::AllocationMode::Pool,
-                   std::uint32_t seed = 481)
+                   std::uint32_t seed = 481, const invaders::SpriteSet *sprites = nullptr)
       : world(config, mode, seed) {
+    if (sprites)
+      world.setSprites(*sprites);
     world.start(scene, 0);
   }
 
