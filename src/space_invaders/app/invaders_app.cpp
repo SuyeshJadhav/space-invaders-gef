@@ -1,0 +1,59 @@
+#include <space_invaders/app/invaders_app.hpp>
+
+#include <engine/keyboardState.hpp>
+#include <engine/log.hpp>
+
+#include <chrono>
+#include <exception>
+#include <thread>
+
+#ifndef GAME_FONT_PATH
+#error "GAME_FONT_PATH must be defined for the Space Invaders app"
+#endif
+
+namespace invaders {
+
+InvadersApp::InvadersApp(Options options)
+    : options_(options), config_(),
+      window_("Space Invaders | Left/Right move | Space fire | Left+Right bomb | R restart", 1280,
+              720),
+      renderer_(window_), world_(config_, options.mode, options.seed) {
+  renderer_.setScalingMode(engine::ScalingMode::Proportional);
+}
+
+void InvadersApp::run() {
+  font_ = renderer_.loadFont(GAME_FONT_PATH, 24.f);
+  engine::log::info("invaders: start mode={} seed={}",
+                    options_.mode == AllocationMode::Pool ? "pool" : "heap", options_.seed);
+  simulation_ = std::make_unique<engine::SimulationThread>(
+      scene_, gameTime_, [this](const engine::TickContext &ctx) {
+        world_.step(ctx.scene, ctx.keyboard, ctx.previousKeyboard, ctx.tick, ctx.dt);
+      });
+  // The world and its HUD are created on the sim thread, where the Scene lives.
+  simulation_->post([this](engine::Scene &scene, engine::Timeline &time) {
+    world_.attachHud(scene, font_);
+    world_.start(scene, time.now());
+  });
+  simulation_->start();
+  using Clock = std::chrono::steady_clock;
+  constexpr auto frameInterval = std::chrono::nanoseconds(1'000'000'000 / 60);
+  try {
+    while (!window_.shouldClose()) {
+      const auto frameStart = Clock::now();
+      window_.pollEvents();
+      simulation_->submitKeyboard(engine::KeyboardState::capture(input_));
+      if (auto frame = simulation_->takeRenderFrame())
+        scene_ = std::move(frame->scene);
+      if (auto failure = simulation_->failure())
+        std::rethrow_exception(failure);
+      renderFrame(renderer_, scene_, config_);
+      std::this_thread::sleep_until(frameStart + frameInterval);
+    }
+  } catch (...) {
+    simulation_->stop();
+    throw;
+  }
+  simulation_->stop();
+}
+
+} // namespace invaders

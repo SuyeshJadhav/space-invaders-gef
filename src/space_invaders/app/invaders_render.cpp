@@ -1,0 +1,19 @@
+#include <space_invaders/app/invaders_app.hpp>
+
+namespace invaders {
+
+void renderFrame(engine::Renderer &renderer, const engine::Scene &scene, const Config &config) {
+  renderer.clear({8, 8, 16, 255});
+  // Four 4 px border bars strictly outside the field, so they overlap no entity.
+  const engine::Color border{70, 80, 120, 255};
+  const float left = config.fieldOrigin.x, top = config.fieldOrigin.y;
+  const float right = left + config.fieldSize.x, bottom = top + config.fieldSize.y;
+  renderer.fillRect({left - 4.f, top - 4.f}, {config.fieldSize.x + 8.f, 4.f}, border);
+  renderer.fillRect({left - 4.f, bottom}, {config.fieldSize.x + 8.f, 4.f}, border);
+  renderer.fillRect({left - 4.f, top}, {4.f, config.fieldSize.y}, border);
+  renderer.fillRect({right, top}, {4.f, config.fieldSize.y}, border);
+  renderer.drawEntities(scene);
+  renderer.present();
+}
+
+} // namespace invaders
