@@ -38,6 +38,8 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       [this](const engine::events::inputEvent &event, engine::Scene &scene) {
         onInput(scene, event);
       });
+  events_.subscribe<RoundEnded>(
+      [this](const RoundEnded &event, engine::Scene &) { onRoundEnded(event); });
 }
 
 InvadersWorld::~InvadersWorld() { releaseObjects(); }
@@ -97,7 +99,7 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
   }
 }
 
-void InvadersWorld::start(engine::Scene &scene, std::int64_t) {
+void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   const int round = status_.round;
   status_ = Status{};
   status_.round = round;
@@ -107,6 +109,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t) {
   spawnTurret(scene);
   spawnRack(scene);
   status_.aliveAliens = static_cast<int>(alienList_.size());
+  nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
 }
 
 void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
@@ -127,6 +130,7 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     moveTurret(scene);
     physics_.step(scene, dt);
     despawnBullets(scene);
+    updateRack(scene, tick);
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);

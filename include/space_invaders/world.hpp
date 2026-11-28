@@ -78,6 +78,8 @@ private:
   void moveTurret(engine::Scene &);
   void despawnBullets(engine::Scene &);
   void destroyBullet(engine::Scene &, Bullet *);
+  void updateRack(engine::Scene &, std::int64_t tick);
+  void onRoundEnded(const RoundEnded &);
 
   Config cfg_;
   AllocationMode mode_;
@@ -100,6 +102,7 @@ private:
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
   int direction_ = 1;
+  std::int64_t nextRackTick_ = 0;
   bool leftHeld_ = false;
   bool rightHeld_ = false;
   bool restartPending_ = false;
