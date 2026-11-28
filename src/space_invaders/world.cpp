@@ -40,6 +40,14 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       });
   events_.subscribe<RoundEnded>(
       [this](const RoundEnded &event, engine::Scene &) { onRoundEnded(event); });
+  events_.subscribe<engine::events::collisionEvent>(
+      [this](const engine::events::collisionEvent &event, engine::Scene &scene) {
+        onCollision(scene, event);
+      });
+  events_.subscribe<AlienKilled>(
+      [this](const AlienKilled &event, engine::Scene &scene) { onAlienKilled(scene, event); });
+  events_.subscribe<WaveCleared>(
+      [this](const WaveCleared &event, engine::Scene &) { onWaveCleared(event); });
 }
 
 InvadersWorld::~InvadersWorld() { releaseObjects(); }

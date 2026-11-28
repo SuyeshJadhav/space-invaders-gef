@@ -80,6 +80,9 @@ private:
   void destroyBullet(engine::Scene &, Bullet *);
   void updateRack(engine::Scene &, std::int64_t tick);
   void onRoundEnded(const RoundEnded &);
+  void onCollision(engine::Scene &, const engine::events::collisionEvent &);
+  void onAlienKilled(engine::Scene &, const AlienKilled &);
+  void onWaveCleared(const WaveCleared &);
 
   Config cfg_;
   AllocationMode mode_;
