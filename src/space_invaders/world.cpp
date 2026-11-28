@@ -182,8 +182,9 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
   if (status_.state == RoundState::Playing) {
     moveTurret(scene);
     physics_.step(scene, dt);
-    despawnBullets(scene);
+    // A shot can cross a bunker and leave the field in the same tick.
     resolveBunkerHits(scene, dt);
+    despawnBullets(scene);
     updateRack(scene, tick);
     updateAlienFire(scene, tick);
     updateSaucer(scene);
