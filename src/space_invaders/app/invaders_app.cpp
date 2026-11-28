@@ -1,4 +1,5 @@
 #include <space_invaders/app/invaders_app.hpp>
+#include <space_invaders/sprite_loader.hpp>
 
 #include <engine/keyboardState.hpp>
 #include <engine/log.hpp>
@@ -9,6 +10,9 @@
 
 #ifndef GAME_FONT_PATH
 #error "GAME_FONT_PATH must be defined for the Space Invaders app"
+#endif
+#ifndef INVADERS_ASSET_DIR
+#error "INVADERS_ASSET_DIR must be defined for the Space Invaders app"
 #endif
 
 namespace invaders {
@@ -23,6 +27,8 @@ InvadersApp::InvadersApp(Options options)
 
 void InvadersApp::run() {
   font_ = renderer_.loadFont(GAME_FONT_PATH, 24.f);
+  // Before the simulation thread starts, so the world never sees the set change.
+  world_.setSprites(loadSprites(renderer_, INVADERS_ASSET_DIR));
   engine::log::info("invaders: start mode={} seed={}",
                     options_.mode == AllocationMode::Pool ? "pool" : "heap", options_.seed);
   simulation_ = std::make_unique<engine::SimulationThread>(
