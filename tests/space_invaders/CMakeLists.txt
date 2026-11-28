@@ -37,6 +37,7 @@ add_invaders_test(sprites)
 add_invaders_test(wiggle)
 add_invaders_test(starfield)
 add_invaders_test(assets)
+add_invaders_test(shot_rules)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.

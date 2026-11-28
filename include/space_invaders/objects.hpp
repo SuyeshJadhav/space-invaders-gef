@@ -8,6 +8,7 @@ namespace invaders {
 
 enum class AllocationMode { Pool, Heap };
 enum class BulletOwner { Player, Alien };
+enum class ShotKind { Rolling, Plunger, Squiggly };
 enum class RoundState { Playing, Won, Lost };
 
 /** Game state of one alien. The visible parts (position, shape, collider) live in the Scene

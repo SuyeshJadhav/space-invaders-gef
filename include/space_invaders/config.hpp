@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <glm/vec2.hpp>
@@ -31,6 +32,12 @@ struct Config {
   int smartBombs = 3;
   std::int64_t smartBombCooldownTicks = 300;
   int smartBombColumns = 3;
+
+  std::int64_t alienFireStartDelayTicks = 60; // ASSUMPTION: 60 game loops = 1 second.
+  int shotTaskPeriodTicks = 3; // ROM runs each of its 3 shot tasks once every 3 loops.
+  // ROM score thresholds map directly to points. Each reload step takes 3 ticks.
+  std::array<int, 4> reloadScoreLimits{200, 1000, 2000, 3000};
+  std::array<int, 5> reloadRates{48, 16, 11, 8, 7};
 };
 
 } // namespace invaders
