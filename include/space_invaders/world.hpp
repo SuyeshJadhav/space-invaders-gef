@@ -171,6 +171,7 @@ private:
   Status status_;
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
+  bool finalLifeHitPending_ = false;
   std::int64_t blowUpUntil_ = 0;
   int playerShotsEnded_ = 0;
   int direction_ = 1;

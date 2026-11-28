@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace invaders {
 
@@ -160,6 +161,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   }
   restartPending_ = false;
   waveStartPending_ = false;
+  finalLifeHitPending_ = false;
   const int round = status_.round;
   const int hiScore = status_.hiScore;
   status_ = Status{};
@@ -209,6 +211,14 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);
+  // A scoring collision on the same tick can award a life after the last cannon is hit.
+  if (std::exchange(finalLifeHitPending_, false) && status_.state == RoundState::Playing) {
+    if (status_.lives <= 0)
+      events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, tick);
+    else
+      events_.raise(PlayerRespawn{{}, status_.round}, tick + cfg_.respawnDelayTicks);
+    events_.run(scene, tick);
+  }
   updatePlayerBlowUp(scene, tick);
   refreshHud(scene);
 }

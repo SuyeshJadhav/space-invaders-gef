@@ -169,7 +169,7 @@ void InvadersWorld::onPlayerHit(engine::Scene &scene, const PlayerHit &event) {
   clearAlienBullets(scene);
   engine::log::info("invaders: player hit lives={}", status_.lives);
   if (status_.lives <= 0)
-    events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, events_.now());
+    finalLifeHitPending_ = true;
   else
     events_.raise(PlayerRespawn{{}, status_.round}, events_.now() + cfg_.respawnDelayTicks);
 }

@@ -61,6 +61,7 @@ add_invaders_test(shot_sweep)
 add_invaders_test(wave_freeze)
 add_invaders_test(wave_cleanup)
 add_invaders_test(optional_sprite_loader)
+add_invaders_test(last_life_bonus)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # Give the real loader one optional PNG at a time, using a copy of the shipped turret image.
