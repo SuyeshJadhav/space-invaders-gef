@@ -27,6 +27,9 @@ void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
     glm::vec2 &position = scene.transform(alien->entity).position;
     position += glm::vec2{move.dx, move.dy};
     invaded = invaded || position.y + cfg_.alienSize.y >= cfg_.turretStart.y;
+    // The two-frame wiggle: mirror every alien on each step.
+    if (engine::Shape *shape = scene.getShape(alien->entity))
+      shape->flipX = !shape->flipX;
   }
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
   if (invaded)

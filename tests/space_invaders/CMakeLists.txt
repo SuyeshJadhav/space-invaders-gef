@@ -34,6 +34,7 @@ add_invaders_test(lives)
 add_invaders_test(chord)
 add_invaders_test(hud)
 add_invaders_test(sprites)
+add_invaders_test(wiggle)
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.
 add_test(NAME invaders_help COMMAND space_invaders --help)
