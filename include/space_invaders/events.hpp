@@ -36,6 +36,13 @@ struct WaveStart : engine::events::simpleEvent {
   int round = 0;
 };
 
+/** A player shot struck the saucer. The prize was read before the shot ended. */
+struct SaucerHit : engine::events::simpleEvent {
+  engine::EntityId saucer = 0;
+  int prize = 0;
+  int round = 0;
+};
+
 struct RoundEnded : engine::events::simpleEvent {
   RoundState result = RoundState::Lost;
   int round = 0;

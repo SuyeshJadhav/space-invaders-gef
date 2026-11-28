@@ -54,6 +54,8 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
   const ShotKind kind = *scheduledKind;
   if (kind == ShotKind::Plunger && status_.aliveAliens <= 1)
     return;
+  if (kind == ShotKind::Squiggly && saucerActive())
+    return;
   std::vector<int> otherLiveSteps;
   for (const Bullet *shot : enemyShots_) {
     if (shot->kind == kind)

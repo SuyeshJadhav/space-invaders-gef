@@ -81,6 +81,7 @@ public:
   bool saucerActive() const noexcept { return saucer_ != 0; }
   engine::EntityId saucer() const noexcept { return saucer_; }
   int saucerDirection() const noexcept { return saucerDir_; }
+  int lastSaucerPrize() const noexcept { return lastSaucerPrize_; }
   PoolUsage poolUsage() const noexcept;
 
   const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
@@ -123,6 +124,7 @@ private:
   void clearAlienBullets(engine::Scene &);
   void updateSaucer(engine::Scene &);
   void removeSaucer(engine::Scene &) noexcept;
+  void onSaucerHit(engine::Scene &, const SaucerHit &);
   void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
   void refreshHud(engine::Scene &);
   /** The texture for an alien of `row` on the current animation frame. */
@@ -160,6 +162,7 @@ private:
   engine::EntityId saucer_ = 0;
   int saucerDir_ = 0;
   std::int64_t saucerTimer_ = 0;
+  int lastSaucerPrize_ = 0;
   ColumnCursor plungerCursor_{0, 0, 15};
   ColumnCursor squigglyCursor_{6, 6, 20};
   int bombChord_ = -1;

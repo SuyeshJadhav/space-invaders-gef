@@ -51,6 +51,8 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       });
   events_.subscribe<AlienKilled>(
       [this](const AlienKilled &event, engine::Scene &scene) { onAlienKilled(scene, event); });
+  events_.subscribe<SaucerHit>(
+      [this](const SaucerHit &event, engine::Scene &scene) { onSaucerHit(scene, event); });
   events_.subscribe<WaveCleared>(
       [this](const WaveCleared &event, engine::Scene &) { onWaveCleared(event); });
   events_.subscribe<WaveStart>(
@@ -157,6 +159,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
   playerShotsEnded_ = 0;
+  lastSaucerPrize_ = 0;
   plungerCursor_.index = plungerCursor_.first;
   squigglyCursor_.index = squigglyCursor_.first;
   spawnTurret(scene);

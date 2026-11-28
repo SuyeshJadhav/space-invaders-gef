@@ -24,6 +24,13 @@ void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::coll
   for (const auto [first, second] : {std::pair{event.a, event.b}, std::pair{event.b, event.a}}) {
     Bullet *bullet = bulletOf(first);
     Alien *alien = alienOf(second);
+    if (bullet && bullet->owner == BulletOwner::Player && saucerActive() && second == saucer_ &&
+        status_.state == RoundState::Playing) {
+      const int prize = saucerPrize(playerShotsEnded_, cfg_);
+      destroyBullet(scene, bullet);
+      events_.raise(SaucerHit{{}, second, prize, status_.round}, events_.now());
+      return;
+    }
     if (bullet && bullet->owner == BulletOwner::Player && alien) {
       destroyBullet(scene, bullet); // the bullet is spent before the kill is raised
       events_.raise(AlienKilled{{}, alien->entity, KillCause::Shot}, events_.now());
