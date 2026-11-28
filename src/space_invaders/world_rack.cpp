@@ -34,6 +34,8 @@ void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
     if (engine::Shape *shape = scene.getShape(alien->entity))
       shape->texture = alienTexture(alien->row);
   }
+  if (cfg_.rackErasesBunkers)
+    eraseCellsUnderRack(scene);
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
   if (invaded)
     events_.raise(RoundEnded{{}, RoundState::Lost, status_.round}, tick);

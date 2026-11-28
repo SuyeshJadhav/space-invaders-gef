@@ -59,4 +59,40 @@ bool InvadersWorld::bunkerCellAlive(const CellIndex &index) const {
          bunkerMaskHas(index.row, index.col) && cellGrid_[bunkerFlatIndex(index)] != nullptr;
 }
 
+void InvadersWorld::resolveBunkerHits(engine::Scene &scene, float dt) {
+  if (bunkerCellCount() == 0)
+    return;
+  const auto resolve = [&](const std::vector<Bullet *> &shots, glm::vec2 size, int travelY) {
+    for (std::size_t i = 0; i < shots.size();) {
+      Bullet *shot = shots[i];
+      const auto pos = scene.transform(shot->entity).position;
+      const auto velocity = scene.getRigidBody(shot->entity)->velocity;
+      const auto [sweptPos, sweptSize] = sweptRect(pos, size, velocity, dt);
+      const auto candidates = cellsOverlapping(sweptPos, sweptSize, travelY, cfg_);
+      const auto hit = std::ranges::find_if(candidates, [this](const CellIndex &cell) {
+        return bunkerCellAlive(cell);
+      });
+      if (hit == candidates.end()) {
+        ++i;
+        continue;
+      }
+      destroyBullet(scene, shot);
+      for (const auto &cell : splashCells(*hit, std::max(0, cfg_.bunkerSplash)))
+        destroyCell(scene, cell);
+    }
+  };
+  resolve(playerShots_, cfg_.playerBulletSize, -1);
+  resolve(enemyShots_, cfg_.alienBulletSize, +1);
+}
+
+void InvadersWorld::eraseCellsUnderRack(engine::Scene &scene) {
+  if (bunkerCellCount() == 0)
+    return;
+  for (const auto *alien : alienList_) {
+    const auto pos = scene.transform(alien->entity).position;
+    for (const auto &cell : cellsOverlapping(pos, cfg_.alienSize, +1, cfg_))
+      destroyCell(scene, cell);
+  }
+}
+
 } // namespace invaders

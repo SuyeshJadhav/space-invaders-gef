@@ -67,6 +67,7 @@ void InvadersWorld::destroyBullet(engine::Scene &scene, Bullet *bullet) {
     playerShots_.erase(std::remove(playerShots_.begin(), playerShots_.end(), bullet),
                        playerShots_.end());
     playerBullets_.destroy(bullet);
+    ++playerShotsEnded_;
   } else {
     enemyShots_.erase(std::remove(enemyShots_.begin(), enemyShots_.end(), bullet),
                       enemyShots_.end());

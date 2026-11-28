@@ -67,6 +67,7 @@ public:
   std::vector<const Alien *> aliens() const;
   const Alien *alienAt(int row, int column) const;
   std::size_t playerBulletCount() const noexcept { return playerShots_.size(); }
+  int playerShotsEnded() const noexcept { return playerShotsEnded_; }
   std::size_t alienBulletCount() const noexcept { return enemyShots_.size(); }
   std::vector<engine::EntityId> bulletEntities(BulletOwner) const;
   /** Live alien shots in firing order. */
@@ -99,6 +100,8 @@ private:
   void spawnBunkers(engine::Scene &);
   void clearBunkers(engine::Scene &) noexcept;
   void destroyCell(engine::Scene &, const CellIndex &) noexcept;
+  void resolveBunkerHits(engine::Scene &, float dt);
+  void eraseCellsUnderRack(engine::Scene &);
   void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
@@ -144,6 +147,7 @@ private:
   Status status_;
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
+  int playerShotsEnded_ = 0;
   int direction_ = 1;
   glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;

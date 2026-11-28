@@ -155,6 +155,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
+  playerShotsEnded_ = 0;
   plungerCursor_.index = plungerCursor_.first;
   squigglyCursor_.index = squigglyCursor_.first;
   spawnTurret(scene);
@@ -178,6 +179,7 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     moveTurret(scene);
     physics_.step(scene, dt);
     despawnBullets(scene);
+    resolveBunkerHits(scene, dt);
     updateRack(scene, tick);
     updateAlienFire(scene, tick);
   }
