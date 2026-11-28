@@ -86,6 +86,7 @@ private:
   void releaseObjects() noexcept;
   void spawnTurret(engine::Scene &);
   void spawnRack(engine::Scene &);
+  void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
   void despawnBullets(engine::Scene &);
@@ -96,6 +97,7 @@ private:
   void onAlienKilled(engine::Scene &, const AlienKilled &);
   void addScore(int points);
   void onWaveCleared(const WaveCleared &);
+  void onWaveStart(engine::Scene &, const WaveStart &);
   void onPlayerHit(engine::Scene &, const PlayerHit &);
   void onPlayerRespawn(engine::Scene &, const PlayerRespawn &);
   void updateAlienFire(engine::Scene &, std::int64_t tick);

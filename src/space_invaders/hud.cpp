@@ -23,8 +23,6 @@ std::string statusLabel(RoundState state) {
   switch (state) {
   case RoundState::Playing:
     return "STATUS: PLAY";
-  case RoundState::Won:
-    return "STATUS: YOU WIN - PRESS R";
   case RoundState::Lost:
     return "STATUS: GAME OVER - PRESS R";
   }
@@ -43,8 +41,6 @@ Banner bannerLabels(RoundState state) {
   switch (state) {
   case RoundState::Playing:
     return {};
-  case RoundState::Won:
-    return {"YOU WIN!", "PRESS R TO PLAY AGAIN"};
   case RoundState::Lost:
     return {"GAME OVER", "PRESS R TO TRY AGAIN"};
   }

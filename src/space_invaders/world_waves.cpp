@@ -1,0 +1,29 @@
+#include <space_invaders/world.hpp>
+
+#include <space_invaders/rules.hpp>
+
+namespace invaders {
+
+void InvadersWorld::startWave(engine::Scene &scene, std::int64_t tick) {
+  direction_ = 1;
+  spawnRack(scene);
+  status_.aliveAliens = static_cast<int>(alienList_.size());
+  nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
+  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
+}
+
+void InvadersWorld::onWaveCleared(const WaveCleared &event) {
+  if (event.round != status_.round || status_.state != RoundState::Playing || !alienList_.empty())
+    return;
+  events_.raise(WaveStart{{}, event.round}, events_.now() + cfg_.waveDelayTicks);
+}
+
+void InvadersWorld::onWaveStart(engine::Scene &scene, const WaveStart &event) {
+  if (event.round != status_.round || status_.state != RoundState::Playing || !alienList_.empty())
+    return;
+  clearAlienBullets(scene);
+  ++status_.wave;
+  startWave(scene, events_.now());
+}
+
+} // namespace invaders

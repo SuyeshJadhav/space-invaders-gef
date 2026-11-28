@@ -137,18 +137,11 @@ void InvadersWorld::onAlienKilled(engine::Scene &scene, const AlienKilled &event
     events_.raise(WaveCleared{{}, status_.round}, events_.now());
 }
 
-void InvadersWorld::onWaveCleared(const WaveCleared &event) {
-  if (event.round != status_.round)
-    return;
-  events_.raise(RoundEnded{{}, RoundState::Won, event.round}, events_.now());
-}
-
 void InvadersWorld::onRoundEnded(const RoundEnded &event) {
   if (event.round != status_.round || status_.state != RoundState::Playing)
     return;
   status_.state = event.result;
-  engine::log::info("invaders: round ended result={} score={}",
-                    event.result == RoundState::Won ? "won" : "lost", status_.score);
+  engine::log::info("invaders: round ended result=lost score={}", status_.score);
 }
 
 } // namespace invaders

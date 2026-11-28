@@ -1,5 +1,6 @@
 #include <space_invaders/world.hpp>
 
+#include <space_invaders/arcade_rules.hpp>
 #include <space_invaders/rules.hpp>
 
 #include <engine/log.hpp>
@@ -48,6 +49,8 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       [this](const AlienKilled &event, engine::Scene &scene) { onAlienKilled(scene, event); });
   events_.subscribe<WaveCleared>(
       [this](const WaveCleared &event, engine::Scene &) { onWaveCleared(event); });
+  events_.subscribe<WaveStart>(
+      [this](const WaveStart &event, engine::Scene &scene) { onWaveStart(scene, event); });
   events_.subscribe<PlayerHit>(
       [this](const PlayerHit &event, engine::Scene &scene) { onPlayerHit(scene, event); });
   events_.subscribe<PlayerRespawn>(
@@ -112,7 +115,8 @@ std::optional<engine::TextureId> InvadersWorld::alienTexture(int row) const {
 
 void InvadersWorld::spawnRack(engine::Scene &scene) {
   frameB_ = false; // every new rack starts on frame A
-  rackRef_ = cfg_.rackOrigin + glm::vec2{(cfg_.cellPitch - cfg_.alienSize.x) / 2, 0.f};
+  rackRef_ = cfg_.rackOrigin + glm::vec2{(cfg_.cellPitch - cfg_.alienSize.x) / 2,
+                                       waveStartDrop(status_.wave, cfg_)};
   for (int row = 0; row < cfg_.rows; ++row) {
     for (int column = 0; column < cfg_.columns; ++column) {
       if (aliens_.full())
@@ -137,12 +141,8 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
-  direction_ = 1;
   spawnTurret(scene);
-  spawnRack(scene);
-  status_.aliveAliens = static_cast<int>(alienList_.size());
-  nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
-  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
+  startWave(scene, tick);
   refreshHud(scene);
 }
 

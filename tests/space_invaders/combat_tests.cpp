@@ -68,11 +68,13 @@ int main() {
       for (auto *a : w.world.aliens())
         w.world.events().raise(AlienKilled{{}, a->entity}, w.tick);
       w.idle(1);
-      req(w.world.status().state == RoundState::Won);
+      req(w.world.status().state == RoundState::Playing);
       req(w.world.status().score == 990);
       req(w.world.status().aliveAliens == 0);
       req(w.world.alienAllocator().size() == 0);
-      req(!w.world.tryFirePlayer(w.scene, w.tick));
+      req(w.world.tryFirePlayer(w.scene, w.tick));
+      w.idle(61);
+      req(w.world.status().aliveAliens == 55 && w.world.status().wave == 2);
     }
     // an alien touching the turret ends the round
     {

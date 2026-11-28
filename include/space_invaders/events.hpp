@@ -31,6 +31,11 @@ struct WaveCleared : engine::events::simpleEvent {
   int round = 0;
 };
 
+/** Starts the next rack after a wave gap. */
+struct WaveStart : engine::events::simpleEvent {
+  int round = 0;
+};
+
 struct RoundEnded : engine::events::simpleEvent {
   RoundState result = RoundState::Lost;
   int round = 0;

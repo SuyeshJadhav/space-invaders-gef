@@ -43,13 +43,10 @@ int main() {
     req(poolLabel({false, 55, SIZE_MAX, 0, SIZE_MAX, 0, SIZE_MAX}) ==
         "HEAP ALIENS 55 SHOTS 0 ENEMY 0");
     req(statusLabel(RoundState::Playing) == "STATUS: PLAY");
-    req(statusLabel(RoundState::Won) == "STATUS: YOU WIN - PRESS R");
     req(statusLabel(RoundState::Lost) == "STATUS: GAME OVER - PRESS R");
 
     // Centred end-of-round banner: empty while playing, two lines when the round is over.
     req(bannerLabels(RoundState::Playing).title.empty() && bannerLabels(RoundState::Playing).hint.empty());
-    req(bannerLabels(RoundState::Won).title == "YOU WIN!");
-    req(bannerLabels(RoundState::Won).hint == "PRESS R TO PLAY AGAIN");
     req(bannerLabels(RoundState::Lost).title == "GAME OVER");
     req(bannerLabels(RoundState::Lost).hint == "PRESS R TO TRY AGAIN");
     for (const std::string &line : {std::string("GAME OVER"), std::string("PRESS R TO TRY AGAIN")}) {
