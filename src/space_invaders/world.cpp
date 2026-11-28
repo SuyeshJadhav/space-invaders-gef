@@ -162,6 +162,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
     ++status_.round;
   }
   restartPending_ = false;
+  waveStartPending_ = false;
   const int round = status_.round;
   const int hiScore = status_.hiScore;
   status_ = Status{};

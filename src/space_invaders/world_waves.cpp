@@ -27,6 +27,10 @@ void InvadersWorld::onWaveCleared(const WaveCleared &event) {
 void InvadersWorld::onWaveStart(engine::Scene &scene, const WaveStart &event) {
   if (event.round != status_.round || status_.state != RoundState::Playing || !alienList_.empty())
     return;
+  if (frozen()) {
+    waveStartPending_ = true;
+    return;
+  }
   clearAlienBullets(scene);
   ++status_.wave;
   startWave(scene, events_.now());

@@ -58,6 +58,7 @@ add_invaders_test(effects)
 add_invaders_test(blowup)
 add_invaders_test(arcade_acceptance)
 add_invaders_test(shot_sweep)
+add_invaders_test(wave_freeze)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.

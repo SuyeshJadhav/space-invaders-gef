@@ -184,6 +184,10 @@ void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &e
   turretAlive_ = true;
   nextRackTick_ = events_.now() + rackStepInterval(status_.aliveAliens);
   fireHoldUntil_ = events_.now() + cfg_.alienFireStartDelayTicks;
+  if (waveStartPending_) {
+    waveStartPending_ = false;
+    events_.raise(WaveStart{{}, status_.round}, events_.now());
+  }
   engine::log::info("invaders: player respawned lives={}", status_.lives);
 }
 
