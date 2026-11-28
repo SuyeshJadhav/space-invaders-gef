@@ -103,7 +103,15 @@ void InvadersWorld::spawnTurret(engine::Scene &scene) {
   turretAlive_ = true;
 }
 
+std::optional<engine::TextureId> InvadersWorld::alienTexture(int row) const {
+  const auto band = static_cast<std::size_t>(spriteBandForRow(row));
+  if (frameB_ && sprites_.alienB[band])
+    return sprites_.alienB[band];
+  return sprites_.alien[band];
+}
+
 void InvadersWorld::spawnRack(engine::Scene &scene) {
+  frameB_ = false; // every new rack starts on frame A
   for (int row = 0; row < cfg_.rows; ++row) {
     for (int column = 0; column < cfg_.columns; ++column) {
       if (aliens_.full())
@@ -112,8 +120,7 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
       scene.transform(entity).position =
           cfg_.rackOrigin + glm::vec2{column * cfg_.cellPitch + (cfg_.cellPitch - cfg_.alienSize.x) / 2,
                                       row * cfg_.cellPitch};
-      scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row),
-                                       sprites_.alien[static_cast<std::size_t>(spriteBandForRow(row))]));
+      scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row), alienTexture(row)));
       scene.addCollider(entity, engine::Collider{cfg_.alienSize});
       Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row), entity});
       alienList_.push_back(alien);

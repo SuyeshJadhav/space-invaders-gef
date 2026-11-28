@@ -13,6 +13,9 @@ namespace invaders {
 struct SpriteSet {
   /** Indexed by spriteBandForRow(): top row, middle two rows, bottom two rows. */
   std::array<std::optional<engine::TextureId>, 3> alien;
+  /** The second animation frame of each band, shown on every other rack step. Optional: a band
+   *  without one keeps showing its `alien` texture. */
+  std::array<std::optional<engine::TextureId>, 3> alienB;
   std::optional<engine::TextureId> turret;
   std::optional<engine::TextureId> alienBullet;
 };

@@ -99,10 +99,13 @@ private:
   void clearAlienBullets(engine::Scene &);
   void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
   void refreshHud(engine::Scene &);
+  /** The texture for an alien of `row` on the current animation frame. */
+  std::optional<engine::TextureId> alienTexture(int row) const;
 
   Config cfg_;
   AllocationMode mode_;
   SpriteSet sprites_;
+  bool frameB_ = false; // which alien animation frame the rack shows; flips on every rack step
   Rng rng_;
   engine::events::eventManager events_;
   engine::events::inputMapper mapper_;
