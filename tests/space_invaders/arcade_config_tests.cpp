@@ -47,9 +47,10 @@ void configuredShotColumns(AllocationMode mode) {
   checkShot(ShotKind::Plunger, 7, 3);
   checkShot(ShotKind::Squiggly, 8, 7);
   h.step(K(SC::SDL_SCANCODE_R));
-  checkShot(ShotKind::Plunger, 10, 3);
+  checkShot(ShotKind::Rolling, 10, 6);
   req(h.world.status().round == 1);
-  checkShot(ShotKind::Squiggly, 11, 7);
+  checkShot(ShotKind::Plunger, 11, 3);
+  checkShot(ShotKind::Squiggly, 12, 7);
 }
 
 } // namespace

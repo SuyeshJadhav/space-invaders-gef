@@ -43,9 +43,10 @@ int main() {
     h.idle(63);
     const auto restarted = h.world.alienShots();
     req(restarted.size() == 3);
-    req(restarted[0].firedTick == 247 && restarted[0].kind == ShotKind::Plunger &&
-        restarted[0].column == 0);
-    req(restarted[1].kind == ShotKind::Squiggly && restarted[1].column == 10);
+    req(restarted[0].firedTick == 247 && restarted[0].kind == ShotKind::Rolling &&
+        restarted[0].column == 5);
+    req(restarted[1].kind == ShotKind::Plunger && restarted[1].column == 0);
+    req(restarted[2].kind == ShotKind::Squiggly && restarted[2].column == 10);
 
     Config alternate = arcadeFireConfig();
     alternate.shotTaskPeriodTicks = 5;
@@ -125,10 +126,11 @@ int main() {
     heldColumns.idle(123); // Wave 2 starts at tick 130. Its fire hold ends at 190.
     const auto retried = heldColumns.world.alienShots();
     req(retried.size() == 3);
-    req(retried[0].kind == ShotKind::Plunger && retried[0].firedTick == 190 &&
-        retried[0].column == 0);
-    req(retried[1].kind == ShotKind::Squiggly && retried[1].firedTick == 191 &&
-        retried[1].column == 10);
+    req(retried[0].kind == ShotKind::Rolling && retried[0].firedTick == 190);
+    req(retried[1].kind == ShotKind::Plunger && retried[1].firedTick == 191 &&
+        retried[1].column == 0);
+    req(retried[2].kind == ShotKind::Squiggly && retried[2].firedTick == 192 &&
+        retried[2].column == 10);
 
     Config advanceOnMiss = fast;
     advanceOnMiss.advanceShotColumnOnMiss = true;

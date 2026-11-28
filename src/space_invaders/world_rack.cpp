@@ -49,7 +49,7 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
   if (enemyShots_.size() >= cfg_.maxAlienBullets || enemyBullets_.full())
     return;
 
-  const auto scheduledKind = shotKindForTick(tick, cfg_);
+  const auto scheduledKind = shotKindForTick(tick - waveStartTick_, cfg_);
   if (!scheduledKind)
     return;
   const ShotKind kind = *scheduledKind;

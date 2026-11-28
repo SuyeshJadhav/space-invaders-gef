@@ -183,6 +183,7 @@ private:
   glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;
   std::int64_t rackPauseUntil_ = 0;
+  std::int64_t waveStartTick_ = 0;
   std::int64_t fireHoldUntil_ = 0;
   bool waveStartPending_ = false;
   engine::EntityId saucer_ = 0;
