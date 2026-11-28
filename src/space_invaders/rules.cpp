@@ -6,12 +6,9 @@
 
 namespace invaders {
 
-int pointsForRow(int row) noexcept {
-  if (row <= 0)
-    return 30;
-  if (row <= 2)
-    return 20;
-  return 10;
+int pointsForRow(int row, const Config &config) noexcept {
+  const int last = static_cast<int>(config.alienRowScores.size()) - 1;
+  return config.alienRowScores[std::clamp(row, 0, last)];
 }
 
 std::int64_t rackStepInterval(int alive) noexcept { return std::max(1, alive); }

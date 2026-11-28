@@ -38,7 +38,7 @@ bool reloadAllows(const std::vector<int> &otherLiveSteps, int reloadRate) noexce
 }
 
 int nextTableColumn(ColumnCursor &cursor, const Config &config) noexcept {
-  const int column = kShotColumnTable[cursor.index];
+  const int column = config.shotColumnTable[cursor.index];
   cursor.index = cursor.index == cursor.last ? cursor.first : cursor.index + 1;
   return config.shotTableColumnOneIsLeftmost ? column - 1 : config.columns - column;
 }

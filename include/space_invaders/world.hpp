@@ -190,8 +190,8 @@ private:
   std::int64_t saucerTimer_ = 0;
   int lastSaucerPrize_ = 0;
   std::optional<std::int64_t> saucerScoreUntil_;
-  ColumnCursor plungerCursor_{0, 0, 15};
-  ColumnCursor squigglyCursor_{6, 6, 20};
+  ColumnCursor plungerCursor_;
+  ColumnCursor squigglyCursor_;
   int bombChord_ = -1;
   std::optional<std::int64_t> lastBombTick_;
   bool leftHeld_ = false;

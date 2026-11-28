@@ -6,6 +6,7 @@
 #include <engine/log.hpp>
 
 #include <algorithm>
+#include <array>
 #include <stdexcept>
 #include <utility>
 
@@ -28,6 +29,12 @@ engine::Color rowColor(int row) {
   return {240, 230, 90, 255};
 }
 
+ColumnCursor makeColumnCursor(const std::array<int, 2> &range, const Config &config) {
+  const int lastIndex = static_cast<int>(config.shotColumnTable.size()) - 1;
+  const int first = std::clamp(range.front(), 0, lastIndex);
+  return {first, first, std::clamp(range.back(), first, lastIndex)};
+}
+
 } // namespace
 
 InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t seed)
@@ -40,7 +47,9 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
           mode, static_cast<std::size_t>(std::max(0, config.bunkerCount)) * bunkerMaskCount())),
       effects_(makeAllocator<Effect>(mode, config.maxEffects)),
       cellGrid_(static_cast<std::size_t>(std::max(0, config.bunkerCount)) * kBunkerRows *
-                kBunkerCols) {
+                kBunkerCols),
+      plungerCursor_(makeColumnCursor(config.plungerColumnRange, config)),
+      squigglyCursor_(makeColumnCursor(config.squigglyColumnRange, config)) {
   events_.subscribe<engine::events::inputEvent>(
       [this](const engine::events::inputEvent &event, engine::Scene &scene) {
         onInput(scene, event);
@@ -149,7 +158,7 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
           rackRef_ + glm::vec2{column * cfg_.cellPitch, row * cfg_.cellPitch};
       scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row), alienTexture(row)));
       scene.addCollider(entity, engine::Collider{cfg_.alienSize});
-      Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row), entity});
+      Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row, cfg_), entity});
       alienList_.push_back(alien);
       alienByEntity_.emplace(entity, alien);
     }

@@ -10,7 +10,7 @@ namespace invaders {
 class Rng;
 
 /** Score for killing an alien in the given row (0 is the top row). */
-int pointsForRow(int row) noexcept;
+int pointsForRow(int row, const Config &config = {}) noexcept;
 /** Ticks between rack steps: one per living alien, never less than 1. */
 std::int64_t rackStepInterval(int alive) noexcept;
 /** Alien bullet speed in px/s; faster when few aliens remain. */

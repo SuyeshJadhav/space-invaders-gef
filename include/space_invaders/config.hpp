@@ -10,6 +10,8 @@ namespace invaders {
 /** Every tunable number of the game. Defaults follow the plan's global constraints. */
 struct Config {
   int rows = 5, columns = 11;
+  // ROM scores in points, from top to bottom. Extra rows reuse the last entry.
+  std::array<int, 5> alienRowScores{30, 20, 20, 10, 10};
   float cellPitch = 64;
   glm::vec2 alienSize{48, 32};
   glm::vec2 fieldOrigin{512, 28}, fieldSize{896, 1024};
@@ -38,6 +40,12 @@ struct Config {
   int rollingShotPhaseTick = 0; // ASSUMPTION: Rolling runs in the first slot of each cycle.
   bool shotTableColumnOneIsLeftmost = true; // ASSUMPTION: native column 1 maps to the left edge.
   bool advanceShotColumnOnMiss = false; // ROM table advances on firing, per the spec.
+  // ROM table stores 1-based columns. Lookup converts them to zero-based game columns.
+  std::array<int, 21> shotColumnTable{
+      1, 7, 1, 1, 1, 4, 11, 1, 6, 3, 1, 1, 11, 9, 2, 8, 2, 11, 4, 7, 10};
+  // ROM cursor windows use inclusive zero-based table indices.
+  std::array<int, 2> plungerColumnRange{0, 15};
+  std::array<int, 2> squigglyColumnRange{6, 20};
   // ROM score thresholds map directly to points. Each reload step takes one task cycle.
   std::array<int, 4> reloadScoreLimits{200, 1000, 2000, 3000};
   std::array<int, 5> reloadRates{48, 16, 11, 8, 7};

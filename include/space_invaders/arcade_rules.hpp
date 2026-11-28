@@ -3,16 +3,11 @@
 #include <space_invaders/config.hpp>
 #include <space_invaders/objects.hpp>
 
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 namespace invaders {
-
-// ROM table in native 1-based column order.
-inline constexpr std::array<int, 21> kShotColumnTable{
-    1, 7, 1, 1, 1, 4, 11, 1, 6, 3, 1, 1, 11, 9, 2, 8, 2, 11, 4, 7, 10};
 
 struct ColumnCursor {
   int index;
