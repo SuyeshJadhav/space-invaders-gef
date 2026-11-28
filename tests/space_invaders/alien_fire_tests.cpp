@@ -82,6 +82,27 @@ int main() {
     }
     req(most >= 2);
 
+    Harness scoreBand(arcadeFireConfig());
+    // Six top-row kills and one middle-row kill land on the inclusive 200-point boundary.
+    for (int column = 0; column < 6; ++column)
+      scoreBand.world.events().raise(
+          AlienKilled{{}, scoreBand.world.alienAt(0, column)->entity}, scoreBand.tick);
+    scoreBand.world.events().raise(
+        AlienKilled{{}, scoreBand.world.alienAt(1, 0)->entity}, scoreBand.tick);
+    scoreBand.idle(111);
+    req(scoreBand.world.status().score == 200);
+    const auto atLimit = scoreBand.world.alienShots();
+    req(atLimit.size() == 1 && atLimit[0].kind == ShotKind::Rolling && atLimit[0].firedTick == 60);
+
+    scoreBand.world.events().raise(
+        AlienKilled{{}, scoreBand.world.alienAt(4, 1)->entity}, scoreBand.tick);
+    scoreBand.idle(2);
+    req(scoreBand.world.status().score == 210);
+    const auto aboveLimit = scoreBand.world.alienShots();
+    req(aboveLimit.size() == 2 && aboveLimit[0].entity == atLimit[0].entity);
+    req(aboveLimit[1].kind == ShotKind::Plunger && aboveLimit[1].firedTick == 112 &&
+        aboveLimit[1].column == 0);
+
     Harness heldColumns(fast);
     for (const auto *alien : heldColumns.world.aliens())
       if (alien->column == 0 || alien->column == 10)
