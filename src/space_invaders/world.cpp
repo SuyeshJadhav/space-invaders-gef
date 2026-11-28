@@ -37,6 +37,7 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)),
       cells_(makeAllocator<BunkerCell>(
           mode, static_cast<std::size_t>(std::max(0, config.bunkerCount)) * bunkerMaskCount())),
+      effects_(makeAllocator<Effect>(mode, config.maxEffects)),
       cellGrid_(static_cast<std::size_t>(std::max(0, config.bunkerCount)) * kBunkerRows *
                 kBunkerCols) {
   events_.subscribe<engine::events::inputEvent>(
@@ -86,6 +87,9 @@ void InvadersWorld::releaseObjects() noexcept {
     cells_.destroy(cell);
     cell = nullptr;
   }
+  for (Effect *effect : effectList_)
+    effects_.destroy(effect);
+  effectList_.clear();
   alienList_.clear();
   alienByEntity_.clear();
   playerShots_.clear();
@@ -100,6 +104,8 @@ void InvadersWorld::clear(engine::Scene &scene) {
     scene.destroyEntity(bullet->entity);
   for (const Bullet *bullet : enemyShots_)
     scene.destroyEntity(bullet->entity);
+  for (const Effect *effect : effectList_)
+    scene.destroyEntity(effect->entity);
   clearBunkers(scene);
   removeSaucer(scene);
   if (turret_ != 0)
@@ -159,6 +165,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
   playerShotsEnded_ = 0;
+  rackPauseUntil_ = tick;
   lastSaucerPrize_ = 0;
   plungerCursor_.index = plungerCursor_.first;
   squigglyCursor_.index = squigglyCursor_.first;
@@ -177,13 +184,14 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
                          const engine::KeyboardState &previous, std::int64_t tick, float dt) {
   if (restartPending_)
     reset(scene, tick);
+  updateEffects(scene, tick);
   mapper_.raise(events_, now, previous, tick);
   events_.run(scene, tick);
   if (status_.state == RoundState::Playing) {
     moveTurret(scene);
     physics_.step(scene, dt);
     // A shot can cross a bunker and leave the field in the same tick.
-    resolveBunkerHits(scene, dt);
+    resolveBunkerHits(scene, tick, dt);
     despawnBullets(scene);
     updateRack(scene, tick);
     // A launch already due gets first use of a newly freed Squiggly slot.
@@ -245,7 +253,9 @@ PoolUsage InvadersWorld::poolUsage() const noexcept {
                    enemyBullets_.size(),
                    enemyBullets_.capacity(),
                    cells_.size(),
-                   cells_.capacity()};
+                   cells_.capacity(),
+                   effects_.size(),
+                   effects_.capacity()};
 }
 
 } // namespace invaders

@@ -24,6 +24,17 @@ void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::coll
   for (const auto [first, second] : {std::pair{event.a, event.b}, std::pair{event.b, event.a}}) {
     Bullet *bullet = bulletOf(first);
     Alien *alien = alienOf(second);
+    if (cfg_.shotCancelsAlienShot && status_.state == RoundState::Playing && bullet &&
+        bullet->owner == BulletOwner::Player) {
+      Bullet *enemy = bulletOf(second);
+      if (enemy && enemy->owner == BulletOwner::Alien) {
+        const auto position = scene.transform(first).position;
+        destroyBullet(scene, bullet);
+        destroyBullet(scene, enemy);
+        spawnEffect(scene, EffectKind::Puff, position, cfg_.shotPuffSize, events_.now());
+        return;
+      }
+    }
     if (bullet && bullet->owner == BulletOwner::Player && saucerActive() && second == saucer_ &&
         status_.state == RoundState::Playing) {
       const int prize = saucerPrize(playerShotsEnded_, cfg_);
@@ -134,6 +145,10 @@ void InvadersWorld::onAlienKilled(engine::Scene &scene, const AlienKilled &event
   Alien *alien = it->second;
   const int row = alien->row;
   const int points = alien->points;
+  const auto tick = events_.now();
+  rackPauseUntil_ = tick + cfg_.alienBlastTicks;
+  spawnEffect(scene, EffectKind::AlienBlast, scene.transform(alien->entity).position, cfg_.alienSize,
+              tick);
   addScore(points);
   scene.destroyEntity(alien->entity);
   alienByEntity_.erase(it);

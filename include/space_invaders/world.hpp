@@ -83,6 +83,7 @@ public:
   int saucerDirection() const noexcept { return saucerDir_; }
   std::int64_t saucerTicksRemaining() const noexcept { return saucerTimer_; }
   int lastSaucerPrize() const noexcept { return lastSaucerPrize_; }
+  std::size_t effectCount() const noexcept { return effectList_.size(); }
   PoolUsage poolUsage() const noexcept;
 
   const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
@@ -97,6 +98,9 @@ public:
   const engine::memory::objectAllocator<BunkerCell> &bunkerCellAllocator() const noexcept {
     return cells_;
   }
+  const engine::memory::objectAllocator<Effect> &effectAllocator() const noexcept {
+    return effects_;
+  }
 
 private:
   void releaseObjects() noexcept;
@@ -105,13 +109,16 @@ private:
   void spawnBunkers(engine::Scene &);
   void clearBunkers(engine::Scene &) noexcept;
   void destroyCell(engine::Scene &, const CellIndex &) noexcept;
-  void resolveBunkerHits(engine::Scene &, float dt);
+  void resolveBunkerHits(engine::Scene &, std::int64_t tick, float dt);
   void eraseCellsUnderRack(engine::Scene &);
   void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
   void despawnBullets(engine::Scene &);
   void destroyBullet(engine::Scene &, Bullet *);
+  void spawnEffect(engine::Scene &, EffectKind, glm::vec2 position, glm::vec2 size,
+                   std::int64_t tick);
+  void updateEffects(engine::Scene &, std::int64_t tick);
   void updateRack(engine::Scene &, std::int64_t tick);
   void onRoundEnded(const RoundEnded &);
   void onCollision(engine::Scene &, const engine::events::collisionEvent &);
@@ -145,12 +152,14 @@ private:
   engine::memory::objectAllocator<Bullet> playerBullets_;
   engine::memory::objectAllocator<Bullet> enemyBullets_;
   engine::memory::objectAllocator<BunkerCell> cells_;
+  engine::memory::objectAllocator<Effect> effects_;
   std::vector<Alien *> alienList_;
   std::unordered_map<engine::EntityId, Alien *> alienByEntity_;
   std::vector<Bullet *> playerShots_;
   std::vector<Bullet *> enemyShots_;
   std::unordered_map<engine::EntityId, Bullet *> bulletByEntity_;
   std::vector<BunkerCell *> cellGrid_;
+  std::vector<Effect *> effectList_;
 
   Status status_;
   engine::EntityId turret_ = 0;
@@ -159,6 +168,7 @@ private:
   int direction_ = 1;
   glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;
+  std::int64_t rackPauseUntil_ = 0;
   std::int64_t fireHoldUntil_ = 0;
   engine::EntityId saucer_ = 0;
   int saucerDir_ = 0;

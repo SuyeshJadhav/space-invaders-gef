@@ -12,6 +12,7 @@ namespace invaders {
 enum class AllocationMode { Pool, Heap };
 enum class BulletOwner { Player, Alien };
 enum class ShotKind { Rolling, Plunger, Squiggly };
+enum class EffectKind { AlienBlast, Puff };
 enum class RoundState { Playing, Lost };
 
 /** Game state of one alien. The visible parts (position, shape, collider) live in the Scene
@@ -41,6 +42,12 @@ struct AlienShotInfo {
 struct BunkerCell {
   CellIndex cell;
   engine::EntityId entity;
+};
+
+struct Effect {
+  EffectKind kind;
+  engine::EntityId entity;
+  std::int64_t expiresAt;
 };
 
 struct Status {

@@ -11,7 +11,8 @@
 namespace invaders {
 
 void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
-  if (alienList_.empty() || tick < nextRackTick_)
+  if (alienList_.empty() || tick < nextRackTick_ ||
+      (cfg_.rackPausesForAlienBlast && tick < rackPauseUntil_))
     return;
   float leftmost = std::numeric_limits<float>::max();
   float rightmost = std::numeric_limits<float>::lowest();

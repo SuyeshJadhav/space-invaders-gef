@@ -75,6 +75,7 @@ struct Config {
   std::int64_t alienBlastTicks = 16; // ASSUMPTION: 16 loops, one tick per loop.
   bool rackPausesForAlienBlast = true;
   std::int64_t puffTicks = 8; // ASSUMPTION: 8 loops, one tick per loop.
+  glm::vec2 shotPuffSize{16, 16}; // ASSUMPTION: 4 × 4 native px × 4 units/px.
   bool shotCancelsAlienShot = true;
   std::int64_t playerBlowUpTicks = 60; // ASSUMPTION: 60 loops = 1 second.
   std::int64_t blowUpFrameTicks = 8; // ASSUMPTION: one frame per 8 loops.

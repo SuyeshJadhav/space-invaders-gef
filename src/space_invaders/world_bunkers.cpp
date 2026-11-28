@@ -59,7 +59,7 @@ bool InvadersWorld::bunkerCellAlive(const CellIndex &index) const {
          bunkerMaskHas(index.row, index.col) && cellGrid_[bunkerFlatIndex(index)] != nullptr;
 }
 
-void InvadersWorld::resolveBunkerHits(engine::Scene &scene, float dt) {
+void InvadersWorld::resolveBunkerHits(engine::Scene &scene, std::int64_t tick, float dt) {
   if (bunkerCellCount() == 0)
     return;
   const auto resolve = [&](const std::vector<Bullet *> &shots, glm::vec2 size, int travelY) {
@@ -77,8 +77,13 @@ void InvadersWorld::resolveBunkerHits(engine::Scene &scene, float dt) {
         continue;
       }
       destroyBullet(scene, shot);
-      for (const auto &cell : splashCells(*hit, std::max(0, cfg_.bunkerSplash)))
+      const int radius = std::max(0, cfg_.bunkerSplash);
+      for (const auto &cell : splashCells(*hit, radius))
         destroyCell(scene, cell);
+      const float inset = radius * kBunkerCellSize;
+      const float width = kBunkerCellSize + 2.f * inset;
+      spawnEffect(scene, EffectKind::Puff,
+                  bunkerCellPosition(*hit, cfg_) - glm::vec2{inset, inset}, {width, width}, tick);
     }
   };
   resolve(playerShots_, cfg_.playerBulletSize, -1);
