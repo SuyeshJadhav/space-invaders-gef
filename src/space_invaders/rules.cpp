@@ -1,5 +1,7 @@
 #include <space_invaders/rules.hpp>
 
+#include <space_invaders/rng.hpp>
+
 #include <algorithm>
 
 namespace invaders {
@@ -37,6 +39,10 @@ RackMove planRackStep(float leftmostX, float rightmostEdge, int direction,
   if (fits)
     return {dx, 0.f, direction};
   return {0.f, config.rackDropY, -direction};
+}
+
+int pickShooterColumn(const std::vector<int> &columns, Rng &rng) {
+  return columns[static_cast<std::size_t>(rng.nextInt(0, static_cast<int>(columns.size()) - 1))];
 }
 
 } // namespace invaders

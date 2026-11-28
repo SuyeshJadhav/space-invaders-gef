@@ -25,3 +25,4 @@ endif()
 add_test(NAME invaders_build_mode COMMAND invaders_build_mode_tests)
 
 add_invaders_test(rules)
+add_invaders_test(rng)
