@@ -15,9 +15,10 @@ The sprites in this directory are cut from one public-domain sprite sheet.
 ## What was changed
 
 `tools/prepare_invaders_assets.py` crops each sprite out of the sheet, trims it to its opaque
-pixels, centres it on a transparent canvas with the aspect ratio of the box it fills in the game,
-and scales it 4x with nearest-neighbour. Re-running the script on the original `8Bit.png`
-reproduces these files exactly.
+pixels, centres it on a transparent canvas with the aspect ratio of the box it fills in the game
+(the alien shot is instead stretched vertically by repeating pixel rows, because the source
+drip is only 7x7 pixels), and scales it 4x with nearest-neighbour. Re-running the script on the
+original `8Bit.png` reproduces these files exactly.
 
 | File | Used for |
 |---|---|

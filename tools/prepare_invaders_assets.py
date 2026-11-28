@@ -20,13 +20,16 @@ from PIL import Image
 SOURCE_SHA256 = "db22f09cd4d7798a3598439ec9c120277f942e4e82a0eb3e2f5104bcf99cda7d"
 SCALE = 4
 
-# name -> (crop box left, top, right, bottom in the source sheet, target aspect w:h)
+# name -> (crop box left, top, right, bottom in the source sheet, target aspect w:h, mode)
+# mode "pad" centres the sprite on a transparent canvas of that aspect ratio; mode "stretch"
+# repeats pixel rows so the sprite fills the whole ratio (used for the tall alien shot, whose
+# source drip is only 7x7 pixels and would be almost invisible if it were merely padded).
 SPRITES = {
-    "alien_squid": ((123, 0, 139, 17), (3, 2)),   # top row, 30 points
-    "alien_moth": ((104, 0, 123, 17), (3, 2)),    # rows 2-3, 20 points
-    "alien_crab": ((86, 0, 104, 17), (3, 2)),     # rows 4-5, 10 points
-    "turret": ((1, 36, 17, 50), (13, 8)),
-    "alien_bullet": ((1, 55, 9, 63), (1, 3)),
+    "alien_squid": ((123, 0, 139, 17), (3, 2), "pad"),   # top row, 30 points
+    "alien_moth": ((104, 0, 123, 17), (3, 2), "pad"),    # rows 2-3, 20 points
+    "alien_crab": ((86, 0, 104, 17), (3, 2), "pad"),     # rows 4-5, 10 points
+    "turret": ((1, 36, 17, 50), (13, 8), "pad"),
+    "alien_bullet": ((1, 55, 9, 63), (1, 3), "stretch"),
 }
 
 
@@ -49,6 +52,13 @@ def pad_to_aspect(image, ratio):
     return canvas
 
 
+def stretch_to_aspect(image, ratio):
+    """Repeats whole pixel rows (nearest-neighbour) until the image has the given w:h ratio."""
+    w, h = image.size
+    rw, rh = ratio
+    return image.resize((w, max(h, round(w * rh / rw))), Image.Resampling.NEAREST)
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
@@ -59,8 +69,9 @@ def main():
         raise SystemExit(f"unexpected source file (sha256 {digest}); crop boxes were made for {SOURCE_SHA256}")
     sheet = Image.open(source).convert("RGBA")
     out.mkdir(parents=True, exist_ok=True)
-    for name, (box, ratio) in SPRITES.items():
-        sprite = pad_to_aspect(trim(sheet.crop(box)), ratio)
+    for name, (box, ratio, mode) in SPRITES.items():
+        cropped = trim(sheet.crop(box))
+        sprite = stretch_to_aspect(cropped, ratio) if mode == "stretch" else pad_to_aspect(cropped, ratio)
         sprite = sprite.resize((sprite.width * SCALE, sprite.height * SCALE), Image.Resampling.NEAREST)
         sprite.save(out / f"{name}.png")
         print(f"{name}.png {sprite.width}x{sprite.height}")
