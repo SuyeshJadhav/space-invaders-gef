@@ -9,7 +9,7 @@ void InvadersWorld::startWave(engine::Scene &scene, std::int64_t tick) {
   spawnRack(scene);
   status_.aliveAliens = static_cast<int>(alienList_.size());
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
-  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
+  fireHoldUntil_ = tick + cfg_.alienFireStartDelayTicks;
 }
 
 void InvadersWorld::onWaveCleared(const WaveCleared &event) {

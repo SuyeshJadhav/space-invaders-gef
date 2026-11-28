@@ -13,8 +13,6 @@ class Rng;
 int pointsForRow(int row) noexcept;
 /** Ticks between rack steps: one per living alien, never less than 1. */
 std::int64_t rackStepInterval(int alive) noexcept;
-/** Ticks between alien shots; falls linearly from the max (full rack) to the min (1 alive). */
-std::int64_t alienFireGap(int alive, const Config &) noexcept;
 /** Alien bullet speed in px/s; faster when few aliens remain. */
 float alienBulletSpeedFor(int alive, const Config &) noexcept;
 

@@ -3,6 +3,7 @@
 #include <engine/ids.hpp>
 
 #include <cstddef>
+#include <cstdint>
 
 namespace invaders {
 
@@ -22,6 +23,16 @@ struct Alien {
 
 struct Bullet {
   BulletOwner owner;
+  engine::EntityId entity;
+  ShotKind kind = ShotKind::Rolling;
+  int column = -1;
+  std::int64_t firedTick = 0;
+};
+
+struct AlienShotInfo {
+  ShotKind kind;
+  int column;
+  std::int64_t firedTick;
   engine::EntityId entity;
 };
 

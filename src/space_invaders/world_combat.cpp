@@ -71,6 +71,7 @@ void InvadersWorld::onBombChord(engine::Scene &scene,
   for (std::size_t i = 0; i < kills; ++i)
     events_.raise(AlienKilled{{}, byDistance[i].second->entity, KillCause::SmartBomb}, tick);
   clearAlienBullets(scene);
+  fireHoldUntil_ = tick + cfg_.alienFireStartDelayTicks;
   --status_.bombsLeft;
   lastBombTick_ = tick;
   engine::log::info("invaders: smart bomb kills={} left={}", kills, status_.bombsLeft);
@@ -106,6 +107,7 @@ void InvadersWorld::onPlayerRespawn(engine::Scene &scene, const PlayerRespawn &e
   scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{72, 220, 90, 255}, sprites_.turret));
   scene.addCollider(turret_, engine::Collider{cfg_.turretSize});
   turretAlive_ = true;
+  fireHoldUntil_ = events_.now() + cfg_.alienFireStartDelayTicks;
   engine::log::info("invaders: player respawned lives={}", status_.lives);
 }
 

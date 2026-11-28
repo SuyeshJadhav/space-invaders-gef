@@ -141,6 +141,8 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
+  plungerCursor_.index = plungerCursor_.first;
+  squigglyCursor_.index = squigglyCursor_.first;
   spawnTurret(scene);
   startWave(scene, tick);
   refreshHud(scene);
@@ -199,6 +201,14 @@ std::vector<engine::EntityId> InvadersWorld::bulletEntities(BulletOwner owner) c
   for (const Bullet *bullet : list)
     ids.push_back(bullet->entity);
   return ids;
+}
+
+std::vector<AlienShotInfo> InvadersWorld::alienShots() const {
+  std::vector<AlienShotInfo> shots;
+  shots.reserve(enemyShots_.size());
+  for (const Bullet *bullet : enemyShots_)
+    shots.push_back({bullet->kind, bullet->column, bullet->firedTick, bullet->entity});
+  return shots;
 }
 
 PoolUsage InvadersWorld::poolUsage() const noexcept {

@@ -25,7 +25,6 @@ struct Config {
   float alienBulletSpeed = 320, alienBulletFastSpeed = 400;
   int fastBulletThreshold = 8; // ASSUMPTION: faster at 8 aliens or fewer.
   std::size_t maxAlienBullets = 3;
-  std::int64_t alienFireGapMax = 60, alienFireGapMin = 20;
   bool alienFireEnabled = true;
   int lives = 3;
   std::int64_t respawnDelayTicks = 120; // ROM: 128 interrupts, approximated as 2 s at 60 Hz.

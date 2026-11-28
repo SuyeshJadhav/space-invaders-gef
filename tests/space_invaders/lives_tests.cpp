@@ -28,7 +28,7 @@ int main() {
     // and the 3 are really reached. (Heap mode has no pool limit; only the count holds.)
     for (auto mode : {AllocationMode::Pool, AllocationMode::Heap}) {
       Config g = f;
-      g.alienFireGapMax = g.alienFireGapMin = 5;
+      g.reloadRates = {0, 0, 0, 0, 0};
       g.lives = 1000;
       Harness h(g, mode, 99);
       std::size_t most = 0;

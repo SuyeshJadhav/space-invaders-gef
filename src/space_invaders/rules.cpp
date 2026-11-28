@@ -16,15 +16,6 @@ int pointsForRow(int row) noexcept {
 
 std::int64_t rackStepInterval(int alive) noexcept { return std::max(1, alive); }
 
-std::int64_t alienFireGap(int alive, const Config &config) noexcept {
-  const int total = config.rows * config.columns;
-  const std::int64_t clamped = std::clamp(alive, 1, std::max(1, total));
-  if (total <= 1)
-    return config.alienFireGapMin;
-  return config.alienFireGapMin +
-         (config.alienFireGapMax - config.alienFireGapMin) * (clamped - 1) / (total - 1);
-}
-
 float alienBulletSpeedFor(int alive, const Config &config) noexcept {
   return alive <= config.fastBulletThreshold ? config.alienBulletFastSpeed
                                              : config.alienBulletSpeed;

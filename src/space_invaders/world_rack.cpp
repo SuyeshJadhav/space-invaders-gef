@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <limits>
-#include <set>
 
 namespace invaders {
 
@@ -41,21 +40,48 @@ void InvadersWorld::updateRack(engine::Scene &scene, std::int64_t tick) {
 }
 
 void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
-  if (!cfg_.alienFireEnabled || alienList_.empty() || tick < nextFireTick_)
+  if (!cfg_.alienFireEnabled || alienList_.empty() || tick < fireHoldUntil_)
     return;
-  nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
   // The count limit holds in heap mode too, where full() is never true.
   if (enemyShots_.size() >= cfg_.maxAlienBullets || enemyBullets_.full())
     return;
-  std::set<int> living;
-  for (const Alien *alien : alienList_)
-    living.insert(alien->column);
-  const std::vector<int> columns(living.begin(), living.end());
-  const int column = pickShooterColumn(columns, rng_);
+
+  const ShotKind kind = shotKindForTick(tick, cfg_);
+  if (kind == ShotKind::Plunger && status_.aliveAliens <= 1)
+    return;
+  std::vector<int> otherLiveSteps;
+  for (const Bullet *shot : enemyShots_) {
+    if (shot->kind == kind)
+      return;
+    otherLiveSteps.push_back(shotSteps(shot->firedTick, tick, cfg_));
+  }
+  if (!reloadAllows(otherLiveSteps, reloadRateForScore(status_.score, cfg_)))
+    return;
+
+  int column = -1;
+  switch (kind) {
+  case ShotKind::Rolling: {
+    const float turretCentre = scene.transform(turret_).position.x + cfg_.turretSize.x / 2;
+    const float rackLeft = rackRef_.x - (cfg_.cellPitch - cfg_.alienSize.x) / 2;
+    column = columnUnder(turretCentre, rackLeft, cfg_);
+    break;
+  }
+  case ShotKind::Plunger:
+    column = nextTableColumn(plungerCursor_);
+    break;
+  case ShotKind::Squiggly:
+    column = nextTableColumn(squigglyCursor_);
+    break;
+  }
+
+  // ASSUMPTION: a table attempt advances the cursor even if its column is empty.
   const Alien *shooter = nullptr;
   for (const Alien *alien : alienList_)
     if (alien->column == column && (!shooter || alien->row > shooter->row))
       shooter = alien;
+  if (!shooter)
+    return;
+
   const glm::vec2 position = scene.transform(shooter->entity).position;
   const engine::EntityId entity = scene.createEntity();
   scene.transform(entity).position = {position.x + (cfg_.alienSize.x - cfg_.alienBulletSize.x) / 2,
@@ -64,7 +90,7 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
       entity, engine::RigidBody{{0.f, alienBulletSpeedFor(status_.aliveAliens, cfg_)}});
   scene.addShape(entity, makeShape(cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}, sprites_.alienBullet));
   scene.addCollider(entity, engine::Collider{cfg_.alienBulletSize});
-  Bullet *bullet = enemyBullets_.create(Bullet{BulletOwner::Alien, entity});
+  Bullet *bullet = enemyBullets_.create(Bullet{BulletOwner::Alien, entity, kind, column, tick});
   enemyShots_.push_back(bullet);
   bulletByEntity_.emplace(entity, bullet);
   engine::log::info("invaders: alien shot column={}", column);

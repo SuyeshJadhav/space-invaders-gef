@@ -1,5 +1,6 @@
 #pragma once
 
+#include <space_invaders/arcade_rules.hpp>
 #include <space_invaders/config.hpp>
 #include <space_invaders/events.hpp>
 #include <space_invaders/hud.hpp>
@@ -67,6 +68,8 @@ public:
   std::size_t playerBulletCount() const noexcept { return playerShots_.size(); }
   std::size_t alienBulletCount() const noexcept { return enemyShots_.size(); }
   std::vector<engine::EntityId> bulletEntities(BulletOwner) const;
+  /** Live alien shots in firing order. */
+  std::vector<AlienShotInfo> alienShots() const;
   int rackDirection() const noexcept { return direction_; }
   /** Top-left of slot (0, 0), even when that slot is empty. */
   glm::vec2 rackReference() const noexcept { return rackRef_; }
@@ -132,7 +135,9 @@ private:
   int direction_ = 1;
   glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;
-  std::int64_t nextFireTick_ = 0;
+  std::int64_t fireHoldUntil_ = 0;
+  ColumnCursor plungerCursor_{0, 0, 15};
+  ColumnCursor squigglyCursor_{6, 6, 20};
   int bombChord_ = -1;
   std::int64_t lastBombTick_ = std::numeric_limits<std::int64_t>::min() / 2;
   bool leftHeld_ = false;

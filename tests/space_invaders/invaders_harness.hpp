@@ -26,6 +26,13 @@ inline invaders::Config quietConfig() {
   return config;
 }
 
+inline invaders::Config arcadeFireConfig() {
+  auto config = quietConfig();
+  config.alienFireEnabled = true;
+  config.bunkerCount = 0;
+  return config;
+}
+
 /** World + Scene + synthetic keyboard. One step() is one tick at 60 Hz. */
 struct Harness {
   engine::Scene scene;

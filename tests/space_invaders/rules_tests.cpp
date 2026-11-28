@@ -21,9 +21,6 @@ int main() {
     req(rackStepInterval(1) == 1);
     req(rackStepInterval(0) == 1);
     Config c;
-    req(alienFireGap(55, c) == 60);
-    req(alienFireGap(1, c) == 20);
-    req(alienFireGap(28, c) == 40);
     req(test::near(alienBulletSpeedFor(9, c), 320.f));
     req(test::near(alienBulletSpeedFor(8, c), 400.f));
     auto m = planRackStep(584.f, 1272.f, +1, c);

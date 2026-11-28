@@ -1,0 +1,114 @@
+#include "invaders_harness.hpp"
+#include "test_support.hpp"
+
+#include <algorithm>
+
+using namespace invaders;
+using namespace invaders_test;
+
+#define req(x) test::require((x), "alien fire: " #x)
+
+int main() {
+  return test::run([] {
+    Config fast = arcadeFireConfig();
+    fast.reloadRates = {0, 0, 0, 0, 0};
+    Harness h(fast);
+    h.idle(63);
+    const auto first = h.world.alienShots();
+    req(first.size() == 3);
+    req(first[0].kind == ShotKind::Rolling && first[0].firedTick == 60 && first[0].column == 5);
+    req(first[1].kind == ShotKind::Plunger && first[1].firedTick == 61 && first[1].column == 0);
+    req(first[2].kind == ShotKind::Squiggly && first[2].firedTick == 62 && first[2].column == 10);
+    req(h.scene.transform(first[0].entity).position.x == 932.f);
+
+    for (const auto *alien : h.world.aliens())
+      h.world.events().raise(AlienKilled{{}, alien->entity}, h.tick);
+    h.idle(120); // Wave 2 starts at tick 123. Its fire hold ends at 183.
+    req(h.world.status().wave == 2 && h.world.alienShots().empty());
+    h.idle(3);
+    const auto nextWave = h.world.alienShots();
+    req(nextWave.size() == 3 && nextWave[0].firedTick == 183);
+    req(nextWave[1].kind == ShotKind::Plunger && nextWave[1].column == 6);
+    req(nextWave[2].kind == ShotKind::Squiggly && nextWave[2].column == 0);
+    h.step(K(SC::SDL_SCANCODE_R));
+    h.idle(63);
+    const auto restarted = h.world.alienShots();
+    req(restarted.size() == 3);
+    req(restarted[0].firedTick == 247 && restarted[0].kind == ShotKind::Plunger &&
+        restarted[0].column == 0);
+    req(restarted[1].kind == ShotKind::Squiggly && restarted[1].column == 10);
+
+    Harness one(arcadeFireConfig());
+    for (int i = 0; i < 2000; ++i) {
+      one.idle(1);
+      req(one.world.alienBulletCount() <= 1);
+    }
+
+    Config reload = arcadeFireConfig();
+    reload.reloadRates = {16, 16, 16, 16, 16};
+    reload.lives = 1000;
+    Harness q(reload);
+    std::size_t most = 0;
+    for (int i = 0; i < 3000; ++i) {
+      q.idle(1);
+      const auto live = q.world.alienShots();
+      for (const auto &shot : live) {
+        if (shot.firedTick != q.tick - 1)
+          continue;
+        for (const auto &other : live) {
+          if (other.entity != shot.entity) {
+            req(other.kind != shot.kind);
+            req((shot.firedTick - other.firedTick) / 3 >= 16);
+          }
+        }
+      }
+      most = std::max(most, live.size());
+    }
+    req(most >= 2);
+
+    Harness emptyColumn(fast);
+    for (int row = 0; row < 5; ++row)
+      emptyColumn.world.events().raise(
+          AlienKilled{{}, emptyColumn.world.alienAt(row, 0)->entity}, emptyColumn.tick);
+    emptyColumn.idle(70);
+    bool plungerAt64 = false;
+    for (const auto &shot : emptyColumn.world.alienShots())
+      if (shot.kind == ShotKind::Plunger)
+        plungerAt64 = shot.firedTick == 64 && shot.column == 6;
+    req(plungerAt64);
+
+    Harness last(fast);
+    const auto keep = last.world.alienAt(4, 0)->entity;
+    for (const auto *alien : last.world.aliens())
+      if (alien->entity != keep)
+        last.world.events().raise(AlienKilled{{}, alien->entity}, last.tick);
+    bool sawSquiggly = false;
+    for (int i = 0; i < 600; ++i) {
+      last.idle(1);
+      for (const auto &shot : last.world.alienShots()) {
+        req(shot.kind != ShotKind::Plunger);
+        sawSquiggly |= shot.kind == ShotKind::Squiggly && shot.column == 0;
+      }
+    }
+    req(sawSquiggly);
+
+    Harness bomb(fast);
+    bomb.idle(63);
+    bomb.hold({SC::SDL_SCANCODE_LEFT, SC::SDL_SCANCODE_RIGHT}, 2);
+    req(bomb.world.status().bombsLeft == 2 && bomb.world.alienBulletCount() == 0);
+    bomb.idle(58); // Process up to tick 122, the last tick of the hold.
+    req(bomb.world.alienBulletCount() == 0);
+
+    Config shortRespawn = fast;
+    shortRespawn.respawnDelayTicks = 1;
+    Harness respawn(shortRespawn);
+    respawn.idle(10);
+    respawn.world.events().raise(PlayerHit{{}, 0}, respawn.tick);
+    respawn.idle(61);
+    req(respawn.world.turretAlive() && respawn.world.alienShots().empty());
+    respawn.idle(1);
+    const auto afterRespawn = respawn.world.alienShots();
+    req(afterRespawn.size() == 1 && afterRespawn[0].firedTick == 71);
+    req(afterRespawn[0].kind == ShotKind::Squiggly && afterRespawn[0].column == 10);
+  });
+}
