@@ -40,6 +40,9 @@ public:
   void clear(engine::Scene &);
   void step(engine::Scene &, const engine::KeyboardState &now,
             const engine::KeyboardState &previous, std::int64_t tick, float dt);
+  /** Fires the turret's shot if allowed: Playing, turret alive and fewer than
+   *  maxPlayerBullets live (and the pool not full). Returns whether a shot was created. */
+  bool tryFirePlayer(engine::Scene &, std::int64_t tick);
 
   engine::events::eventManager &events() noexcept { return events_; }
   const Status &status() const noexcept { return status_; }
@@ -71,6 +74,10 @@ private:
   void releaseObjects() noexcept;
   void spawnTurret(engine::Scene &);
   void spawnRack(engine::Scene &);
+  void onInput(engine::Scene &, const engine::events::inputEvent &);
+  void moveTurret(engine::Scene &);
+  void despawnBullets(engine::Scene &);
+  void destroyBullet(engine::Scene &, Bullet *);
 
   Config cfg_;
   AllocationMode mode_;
@@ -93,6 +100,9 @@ private:
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
   int direction_ = 1;
+  bool leftHeld_ = false;
+  bool rightHeld_ = false;
+  bool restartPending_ = false;
 };
 
 } // namespace invaders

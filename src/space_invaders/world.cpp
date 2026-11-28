@@ -33,7 +33,12 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       aliens_(makeAllocator<Alien>(
           mode, static_cast<std::size_t>(config.rows) * static_cast<std::size_t>(config.columns))),
       playerBullets_(makeAllocator<Bullet>(mode, config.maxPlayerBullets)),
-      enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)) {}
+      enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)) {
+  events_.subscribe<engine::events::inputEvent>(
+      [this](const engine::events::inputEvent &event, engine::Scene &scene) {
+        onInput(scene, event);
+      });
+}
 
 InvadersWorld::~InvadersWorld() { releaseObjects(); }
 
@@ -110,8 +115,22 @@ void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
   start(scene, tick);
 }
 
-void InvadersWorld::step(engine::Scene &, const engine::KeyboardState &,
-                         const engine::KeyboardState &, std::int64_t, float) {}
+void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
+                         const engine::KeyboardState &previous, std::int64_t tick, float dt) {
+  if (restartPending_) {
+    restartPending_ = false;
+    reset(scene, tick);
+  }
+  mapper_.raise(events_, now, previous, tick);
+  events_.run(scene, tick);
+  if (status_.state == RoundState::Playing) {
+    moveTurret(scene);
+    physics_.step(scene, dt);
+    despawnBullets(scene);
+  }
+  engine::events::raiseCollisions(events_, physics_, scene, tick);
+  events_.run(scene, tick);
+}
 
 std::vector<const Alien *> InvadersWorld::aliens() const {
   return std::vector<const Alien *>(alienList_.begin(), alienList_.end());
