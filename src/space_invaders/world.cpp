@@ -171,6 +171,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
+  lastBombTick_.reset();
   playerShotsEnded_ = 0;
   lastSaucerPrize_ = 0;
   plungerCursor_.index = plungerCursor_.first;

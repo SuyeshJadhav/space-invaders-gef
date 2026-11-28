@@ -131,7 +131,7 @@ void InvadersWorld::onBombChord(engine::Scene &scene,
     return;
   const std::int64_t tick = events_.now();
   if (status_.state != RoundState::Playing || !turretAlive_ || status_.bombsLeft <= 0 ||
-      tick - lastBombTick_ < cfg_.smartBombCooldownTicks)
+      (lastBombTick_ && tick - *lastBombTick_ < cfg_.smartBombCooldownTicks))
     return;
   // The lowest living alien of each column, and the column's centre x.
   std::map<int, const Alien *> lowest;

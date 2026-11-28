@@ -16,7 +16,6 @@
 #include <engine/physics.hpp>
 
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <unordered_map>
 #include <utility>
@@ -194,7 +193,7 @@ private:
   ColumnCursor plungerCursor_{0, 0, 15};
   ColumnCursor squigglyCursor_{6, 6, 20};
   int bombChord_ = -1;
-  std::int64_t lastBombTick_ = std::numeric_limits<std::int64_t>::min() / 2;
+  std::optional<std::int64_t> lastBombTick_;
   bool leftHeld_ = false;
   bool rightHeld_ = false;
   bool restartPending_ = false;
