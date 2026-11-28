@@ -12,6 +12,63 @@
 
 namespace invaders {
 
+void InvadersWorld::resolveShotCrossings(engine::Scene &scene, std::int64_t tick, float dt) {
+  if (!cfg_.shotCancelsAlienShot)
+    return;
+  std::vector<std::pair<float, ShotsCrossed>> crossings;
+  for (const Bullet *player : playerShots_) {
+    const auto playerEnd = scene.transform(player->entity).position;
+    const float playerTravel = scene.getRigidBody(player->entity)->velocity.y * dt;
+    for (const Bullet *alien : enemyShots_) {
+      const auto alienEnd = scene.transform(alien->entity).position;
+      if (playerEnd.x >= alienEnd.x + cfg_.alienBulletSize.x ||
+          alienEnd.x >= playerEnd.x + cfg_.playerBulletSize.x)
+        continue;
+
+      // Both shots travel vertically. Sweep the player shot relative to the moving alien shot.
+      const float end = playerEnd.y - alienEnd.y;
+      if (end > -cfg_.playerBulletSize.y && end < cfg_.alienBulletSize.y)
+        continue; // The engine reports endpoint overlaps.
+      const float travel = playerTravel - scene.getRigidBody(alien->entity)->velocity.y * dt;
+      if (travel == 0.f)
+        continue;
+      const float start = end - travel;
+      const float top = (-cfg_.playerBulletSize.y - start) / travel;
+      const float bottom = (cfg_.alienBulletSize.y - start) / travel;
+      const float enter = std::max(0.f, std::min(top, bottom));
+      const float exit = std::min(1.f, std::max(top, bottom));
+      if (enter < exit) {
+        const glm::vec2 position{playerEnd.x, playerEnd.y - (1.f - enter) * playerTravel};
+        crossings.emplace_back(enter, ShotsCrossed{{}, player->entity, alien->entity, position});
+      }
+    }
+  }
+  if (crossings.empty())
+    return;
+  std::stable_sort(crossings.begin(), crossings.end(),
+                   [](const auto &a, const auto &b) { return a.first < b.first; });
+  for (const auto &crossing : crossings)
+    events_.raise(crossing.second, tick);
+  events_.run(scene, tick); // A crossed shot may also be off-screen by the end of this tick.
+}
+
+void InvadersWorld::onShotsCrossed(engine::Scene &scene, const ShotsCrossed &event) {
+  if (!cfg_.shotCancelsAlienShot || status_.state != RoundState::Playing)
+    return;
+  const auto player = bulletByEntity_.find(event.player);
+  const auto alien = bulletByEntity_.find(event.alien);
+  if (player != bulletByEntity_.end() && player->second->owner == BulletOwner::Player &&
+      alien != bulletByEntity_.end() && alien->second->owner == BulletOwner::Alien)
+    cancelShots(scene, player->second, alien->second, event.position);
+}
+
+void InvadersWorld::cancelShots(engine::Scene &scene, Bullet *player, Bullet *alien,
+                              glm::vec2 position) {
+  destroyBullet(scene, player);
+  destroyBullet(scene, alien);
+  spawnEffect(scene, EffectKind::Puff, position, cfg_.shotPuffSize, events_.now());
+}
+
 void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::collisionEvent &event) {
   const auto bulletOf = [this](engine::EntityId id) -> Bullet * {
     const auto it = bulletByEntity_.find(id);
@@ -29,10 +86,7 @@ void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::coll
         bullet->owner == BulletOwner::Player) {
       Bullet *enemy = bulletOf(second);
       if (enemy && enemy->owner == BulletOwner::Alien) {
-        const auto position = scene.transform(first).position;
-        destroyBullet(scene, bullet);
-        destroyBullet(scene, enemy);
-        spawnEffect(scene, EffectKind::Puff, position, cfg_.shotPuffSize, events_.now());
+        cancelShots(scene, bullet, enemy, scene.transform(first).position);
         return;
       }
     }

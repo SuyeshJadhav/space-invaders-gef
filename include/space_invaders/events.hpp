@@ -43,6 +43,13 @@ struct SaucerHit : engine::events::simpleEvent {
   int round = 0;
 };
 
+/** Two opposing shots crossed during the physics step. */
+struct ShotsCrossed : engine::events::simpleEvent {
+  engine::EntityId player = 0;
+  engine::EntityId alien = 0;
+  glm::vec2 position{};
+};
+
 struct RoundEnded : engine::events::simpleEvent {
   RoundState result = RoundState::Lost;
   int round = 0;

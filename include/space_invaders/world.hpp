@@ -115,6 +115,9 @@ private:
   void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
+  void resolveShotCrossings(engine::Scene &, std::int64_t tick, float dt);
+  void onShotsCrossed(engine::Scene &, const ShotsCrossed &);
+  void cancelShots(engine::Scene &, Bullet *player, Bullet *alien, glm::vec2 position);
   void despawnBullets(engine::Scene &);
   void destroyBullet(engine::Scene &, Bullet *);
   void spawnEffect(engine::Scene &, EffectKind, glm::vec2 position, glm::vec2 size,

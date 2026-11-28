@@ -50,6 +50,8 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       [this](const engine::events::collisionEvent &event, engine::Scene &scene) {
         onCollision(scene, event);
       });
+  events_.subscribe<ShotsCrossed>(
+      [this](const ShotsCrossed &event, engine::Scene &scene) { onShotsCrossed(scene, event); });
   events_.subscribe<AlienKilled>(
       [this](const AlienKilled &event, engine::Scene &scene) { onAlienKilled(scene, event); });
   events_.subscribe<SaucerHit>(
@@ -195,6 +197,7 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     physics_.step(scene, dt);
     // A shot can cross a bunker and leave the field in the same tick.
     resolveBunkerHits(scene, tick, dt);
+    resolveShotCrossings(scene, tick, dt);
     despawnBullets(scene);
     if (!frozen()) {
       updateRack(scene, tick);
