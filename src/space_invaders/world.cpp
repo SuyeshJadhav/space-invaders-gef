@@ -108,6 +108,9 @@ void InvadersWorld::clear(engine::Scene &scene) {
     scene.destroyEntity(effect->entity);
   clearBunkers(scene);
   removeSaucer(scene);
+  if (hud_)
+    hideSaucerScore(scene, *hud_);
+  saucerScoreUntil_.reset();
   if (turret_ != 0)
     scene.destroyEntity(turret_);
   turret_ = 0;
@@ -216,8 +219,13 @@ void InvadersWorld::attachHud(engine::Scene &scene, engine::FontId font) {
 }
 
 void InvadersWorld::refreshHud(engine::Scene &scene) {
-  if (hud_)
-    updateHud(scene, *hud_, status_, poolUsage());
+  if (!hud_)
+    return;
+  if (saucerScoreUntil_ && events_.now() >= *saucerScoreUntil_) {
+    hideSaucerScore(scene, *hud_);
+    saucerScoreUntil_.reset();
+  }
+  updateHud(scene, *hud_, status_, poolUsage());
 }
 
 std::vector<const Alien *> InvadersWorld::aliens() const {

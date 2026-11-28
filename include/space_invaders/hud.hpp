@@ -16,6 +16,10 @@ std::string scoreLabel(int score);
 std::string livesLabel(int lives);
 std::string bombsLabel(int bombs);
 std::string poolLabel(const PoolUsage &);
+std::string cellPoolLabel(const PoolUsage &);
+std::string hiScoreLabel(int score);
+std::string waveLabel(int wave);
+std::string saucerScoreLabel(int prize);
 std::string statusLabel(RoundState);
 
 /** Average width of one character of the 24 px HUD font in game units (measured from the
@@ -39,12 +43,15 @@ struct HudIds {
   engine::EntityId score, lives, bombs, pools, status;
   engine::EntityId title, bannerTitle, bannerHint;
   std::array<engine::EntityId, 4> legend;
-  engine::FontId font; // the banner text is added and removed, so it needs the font later
+  engine::EntityId cellPools, hiScore, wave, saucerScore;
+  engine::FontId font; // Temporary text components need the font when they are added.
 };
 
 /** Creates the HUD text entities left of the field (x=64) and the centred banner. They have
  *  no Collider. */
 HudIds createHud(engine::Scene &, engine::FontId);
 void updateHud(engine::Scene &, const HudIds &, const Status &, const PoolUsage &);
+void showSaucerScore(engine::Scene &, const HudIds &, int prize, glm::vec2 at);
+void hideSaucerScore(engine::Scene &, const HudIds &);
 
 } // namespace invaders

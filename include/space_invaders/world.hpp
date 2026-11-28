@@ -177,6 +177,7 @@ private:
   int saucerDir_ = 0;
   std::int64_t saucerTimer_ = 0;
   int lastSaucerPrize_ = 0;
+  std::optional<std::int64_t> saucerScoreUntil_;
   ColumnCursor plungerCursor_{0, 0, 15};
   ColumnCursor squigglyCursor_{6, 6, 20};
   int bombChord_ = -1;

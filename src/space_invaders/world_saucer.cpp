@@ -61,6 +61,10 @@ void InvadersWorld::onSaucerHit(engine::Scene &scene, const SaucerHit &event) {
       event.saucer != saucer_)
     return;
   addScore(event.prize);
+  if (hud_) {
+    showSaucerScore(scene, *hud_, event.prize, scene.transform(saucer_).position);
+    saucerScoreUntil_ = events_.now() + cfg_.saucerScoreShowTicks;
+  }
   removeSaucer(scene);
   lastSaucerPrize_ = event.prize;
 }

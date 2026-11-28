@@ -9,6 +9,9 @@ namespace invaders {
 std::string scoreLabel(int score) { return fmt::format("SCORE {:04}", score); }
 std::string livesLabel(int lives) { return fmt::format("LIVES {}", lives); }
 std::string bombsLabel(int bombs) { return fmt::format("BOMBS {}", bombs); }
+std::string hiScoreLabel(int score) { return fmt::format("HI-SCORE {:04}", score); }
+std::string waveLabel(int wave) { return fmt::format("WAVE {}", wave); }
+std::string saucerScoreLabel(int prize) { return fmt::format("{}", prize); }
 
 std::string poolLabel(const PoolUsage &usage) {
   if (usage.pooled)
@@ -17,6 +20,13 @@ std::string poolLabel(const PoolUsage &usage) {
                        usage.enemyCapacity);
   return fmt::format("HEAP ALIENS {} SHOTS {} ENEMY {}", usage.aliens, usage.shots,
                      usage.enemyShots);
+}
+
+std::string cellPoolLabel(const PoolUsage &usage) {
+  if (usage.pooled)
+    return fmt::format("POOL CELLS {}/{} FX {}/{}", usage.cells, usage.cellCapacity,
+                       usage.effects, usage.effectCapacity);
+  return fmt::format("HEAP CELLS {} FX {}", usage.cells, usage.effects);
 }
 
 std::string statusLabel(RoundState state) {
@@ -67,7 +77,12 @@ HudIds createHud(engine::Scene &scene, engine::FontId font) {
   ids.score = make(64.f, scoreLabel(0));
   ids.lives = make(112.f, livesLabel(0));
   ids.bombs = make(160.f, bombsLabel(0));
-  ids.pools = make(208.f, "");
+  PoolUsage emptyUsage{};
+  emptyUsage.pooled = true;
+  ids.pools = make(208.f, poolLabel(emptyUsage));
+  ids.cellPools = make(256.f, cellPoolLabel(emptyUsage));
+  ids.hiScore = make(304.f, hiScoreLabel(0));
+  ids.wave = make(352.f, waveLabel(1));
   ids.status = make(400.f, statusLabel(RoundState::Playing));
   ids.title = make(16.f, titleLabel());
   const auto &legend = legendLines();
@@ -77,6 +92,7 @@ HudIds createHud(engine::Scene &scene, engine::FontId font) {
   // "Text has zero width" for an empty string.
   ids.bannerTitle = scene.createEntity();
   ids.bannerHint = scene.createEntity();
+  ids.saucerScore = scene.createEntity();
   ids.font = font;
   return ids;
 }
@@ -91,6 +107,9 @@ void updateHud(engine::Scene &scene, const HudIds &ids, const Status &status,
   set(ids.lives, livesLabel(status.lives));
   set(ids.bombs, bombsLabel(status.bombsLeft));
   set(ids.pools, poolLabel(usage));
+  set(ids.cellPools, cellPoolLabel(usage));
+  set(ids.hiScore, hiScoreLabel(status.hiScore));
+  set(ids.wave, waveLabel(status.wave));
   set(ids.status, statusLabel(status.state));
   const Banner banner = bannerLabels(status.state);
   const auto setBanner = [&](engine::EntityId id, const std::string &value, float y) {
@@ -106,6 +125,16 @@ void updateHud(engine::Scene &scene, const HudIds &ids, const Status &status,
   };
   setBanner(ids.bannerTitle, banner.title, kBannerTitleY);
   setBanner(ids.bannerHint, banner.hint, kBannerHintY);
+}
+
+void showSaucerScore(engine::Scene &scene, const HudIds &ids, int prize, glm::vec2 at) {
+  scene.transform(ids.saucerScore).position = at;
+  scene.addText(ids.saucerScore, engine::Text{saucerScoreLabel(prize), ids.font,
+                                             engine::Color{255, 215, 90, 255}});
+}
+
+void hideSaucerScore(engine::Scene &scene, const HudIds &ids) {
+  scene.removeText(ids.saucerScore);
 }
 
 } // namespace invaders
