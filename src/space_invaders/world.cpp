@@ -34,7 +34,11 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       aliens_(makeAllocator<Alien>(
           mode, static_cast<std::size_t>(config.rows) * static_cast<std::size_t>(config.columns))),
       playerBullets_(makeAllocator<Bullet>(mode, config.maxPlayerBullets)),
-      enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)) {
+      enemyBullets_(makeAllocator<Bullet>(mode, config.maxAlienBullets)),
+      cells_(makeAllocator<BunkerCell>(
+          mode, static_cast<std::size_t>(std::max(0, config.bunkerCount)) * bunkerMaskCount())),
+      cellGrid_(static_cast<std::size_t>(std::max(0, config.bunkerCount)) * kBunkerRows *
+                kBunkerCols) {
   events_.subscribe<engine::events::inputEvent>(
       [this](const engine::events::inputEvent &event, engine::Scene &scene) {
         onInput(scene, event);
@@ -76,6 +80,10 @@ void InvadersWorld::releaseObjects() noexcept {
     playerBullets_.destroy(bullet);
   for (Bullet *bullet : enemyShots_)
     enemyBullets_.destroy(bullet);
+  for (auto *&cell : cellGrid_) {
+    cells_.destroy(cell);
+    cell = nullptr;
+  }
   alienList_.clear();
   alienByEntity_.clear();
   playerShots_.clear();
@@ -90,6 +98,7 @@ void InvadersWorld::clear(engine::Scene &scene) {
     scene.destroyEntity(bullet->entity);
   for (const Bullet *bullet : enemyShots_)
     scene.destroyEntity(bullet->entity);
+  clearBunkers(scene);
   if (turret_ != 0)
     scene.destroyEntity(turret_);
   turret_ = 0;
@@ -221,7 +230,9 @@ PoolUsage InvadersWorld::poolUsage() const noexcept {
                    playerBullets_.size(),
                    playerBullets_.capacity(),
                    enemyBullets_.size(),
-                   enemyBullets_.capacity()};
+                   enemyBullets_.capacity(),
+                   cells_.size(),
+                   cells_.capacity()};
 }
 
 } // namespace invaders

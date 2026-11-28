@@ -1,5 +1,7 @@
 #pragma once
 
+#include <space_invaders/bunker.hpp>
+
 #include <engine/ids.hpp>
 
 #include <cstddef>
@@ -36,6 +38,11 @@ struct AlienShotInfo {
   engine::EntityId entity;
 };
 
+struct BunkerCell {
+  CellIndex cell;
+  engine::EntityId entity;
+};
+
 struct Status {
   int score = 0;
   int lives = 3;
@@ -48,10 +55,11 @@ struct Status {
   bool extraLifeAwarded = false;
 };
 
-/** Live objects and capacities of the three allocators (capacity is SIZE_MAX in heap mode). */
+/** Live objects and capacities (capacity is SIZE_MAX in heap mode). */
 struct PoolUsage {
   bool pooled;
   std::size_t aliens, alienCapacity, shots, shotCapacity, enemyShots, enemyCapacity;
+  std::size_t cells = 0, cellCapacity = 0, effects = 0, effectCapacity = 0;
 };
 
 } // namespace invaders

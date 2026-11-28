@@ -23,7 +23,7 @@
 
 namespace invaders {
 
-/** All Space Invaders rules. Owns the three object pools, its own eventManager, an
+/** All Space Invaders rules. Owns the object pools, its own eventManager, an
  *  inputMapper and a zero-gravity PhysicsSystem; it mutates the Scene passed to each call.
  *  Scene storage itself is not pooled.
  *
@@ -74,6 +74,9 @@ public:
   int rackDirection() const noexcept { return direction_; }
   /** Top-left of slot (0, 0), even when that slot is empty. */
   glm::vec2 rackReference() const noexcept { return rackRef_; }
+  std::size_t bunkerCellCount() const noexcept { return cells_.size(); }
+  std::size_t bunkerCellCount(int bunker) const;
+  bool bunkerCellAlive(const CellIndex &) const;
   PoolUsage poolUsage() const noexcept;
 
   const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
@@ -85,11 +88,17 @@ public:
   const engine::memory::objectAllocator<Bullet> &alienBulletAllocator() const noexcept {
     return enemyBullets_;
   }
+  const engine::memory::objectAllocator<BunkerCell> &bunkerCellAllocator() const noexcept {
+    return cells_;
+  }
 
 private:
   void releaseObjects() noexcept;
   void spawnTurret(engine::Scene &);
   void spawnRack(engine::Scene &);
+  void spawnBunkers(engine::Scene &);
+  void clearBunkers(engine::Scene &) noexcept;
+  void destroyCell(engine::Scene &, const CellIndex &) noexcept;
   void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
@@ -124,11 +133,13 @@ private:
   engine::memory::objectAllocator<Alien> aliens_;
   engine::memory::objectAllocator<Bullet> playerBullets_;
   engine::memory::objectAllocator<Bullet> enemyBullets_;
+  engine::memory::objectAllocator<BunkerCell> cells_;
   std::vector<Alien *> alienList_;
   std::unordered_map<engine::EntityId, Alien *> alienByEntity_;
   std::vector<Bullet *> playerShots_;
   std::vector<Bullet *> enemyShots_;
   std::unordered_map<engine::EntityId, Bullet *> bulletByEntity_;
+  std::vector<BunkerCell *> cellGrid_;
 
   Status status_;
   engine::EntityId turret_ = 0;
