@@ -5,6 +5,9 @@
 #include <engine/entity.hpp>
 #include <engine/renderTypes.hpp>
 
+#include <glm/vec2.hpp>
+
+#include <array>
 #include <string>
 
 namespace invaders {
@@ -15,11 +18,32 @@ std::string bombsLabel(int bombs);
 std::string poolLabel(const PoolUsage &);
 std::string statusLabel(RoundState);
 
+/** Average width of one character of the 24 px HUD font in game units (measured from the
+ *  running game); only used to centre the banner, which is left-aligned text. */
+constexpr float kHudCharWidth = 11.5f;
+/** Horizontal centre of the playing field (512 + 896 / 2). */
+constexpr float kFieldCentreX = 960.f;
+
+std::string titleLabel();
+/** The four controls lines shown at the bottom left. */
+const std::array<std::string, 4> &legendLines();
+/** The two centred lines shown over the field when a round is over; both empty while playing. */
+struct Banner {
+  std::string title, hint;
+};
+Banner bannerLabels(RoundState);
+/** Where to place `line` (left-aligned text) at height y so it is centred on the field. */
+glm::vec2 bannerPosition(const std::string &line, float y);
+
 struct HudIds {
   engine::EntityId score, lives, bombs, pools, status;
+  engine::EntityId title, bannerTitle, bannerHint;
+  std::array<engine::EntityId, 4> legend;
+  engine::FontId font; // the banner text is added and removed, so it needs the font later
 };
 
-/** Creates the five HUD text entities left of the field (x=64). They have no Collider. */
+/** Creates the HUD text entities left of the field (x=64) and the centred banner. They have
+ *  no Collider. */
 HudIds createHud(engine::Scene &, engine::FontId);
 void updateHud(engine::Scene &, const HudIds &, const Status &, const PoolUsage &);
 

@@ -1,9 +1,17 @@
 #include <space_invaders/app/invaders_app.hpp>
+#include <space_invaders/starfield.hpp>
 
 namespace invaders {
 
 void renderFrame(engine::Renderer &renderer, const engine::Scene &scene, const Config &config) {
   renderer.clear({8, 8, 16, 255});
+  // A fixed sky inside the field, drawn first so every entity covers it.
+  static const std::vector<Star> stars =
+      makeStarfield(7, 70, config.fieldOrigin, config.fieldSize);
+  for (const Star &star : stars) {
+    const std::uint8_t b = star.brightness;
+    renderer.fillRect(star.position, {star.size, star.size}, {b, b, static_cast<std::uint8_t>(b + 25 > 255 ? 255 : b + 25), 255});
+  }
   // Four 4 px border bars strictly outside the field, so they overlap no entity.
   const engine::Color border{70, 80, 120, 255};
   const float left = config.fieldOrigin.x, top = config.fieldOrigin.y;

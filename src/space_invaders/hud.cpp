@@ -31,6 +31,35 @@ std::string statusLabel(RoundState state) {
   return "STATUS: PLAY";
 }
 
+std::string titleLabel() { return "SPACE INVADERS"; }
+
+const std::array<std::string, 4> &legendLines() {
+  static const std::array<std::string, 4> lines{"LEFT RIGHT  MOVE", "SPACE  FIRE",
+                                                "LEFT+RIGHT  SMART BOMB", "R  RESTART"};
+  return lines;
+}
+
+Banner bannerLabels(RoundState state) {
+  switch (state) {
+  case RoundState::Playing:
+    return {};
+  case RoundState::Won:
+    return {"YOU WIN!", "PRESS R TO PLAY AGAIN"};
+  case RoundState::Lost:
+    return {"GAME OVER", "PRESS R TO TRY AGAIN"};
+  }
+  return {};
+}
+
+glm::vec2 bannerPosition(const std::string &line, float y) {
+  return {kFieldCentreX - 0.5f * static_cast<float>(line.size()) * kHudCharWidth, y};
+}
+
+namespace {
+constexpr float kBannerTitleY = 480.f, kBannerHintY = 540.f;
+constexpr float kLegendFirstY = 800.f, kLegendStepY = 48.f;
+} // namespace
+
 HudIds createHud(engine::Scene &scene, engine::FontId font) {
   const auto make = [&](float y, const std::string &value) {
     const engine::EntityId id = scene.createEntity();
@@ -44,6 +73,15 @@ HudIds createHud(engine::Scene &scene, engine::FontId font) {
   ids.bombs = make(160.f, bombsLabel(0));
   ids.pools = make(208.f, "");
   ids.status = make(400.f, statusLabel(RoundState::Playing));
+  ids.title = make(16.f, titleLabel());
+  const auto &legend = legendLines();
+  for (std::size_t i = 0; i < legend.size(); ++i)
+    ids.legend[i] = make(kLegendFirstY + kLegendStepY * static_cast<float>(i), legend[i]);
+  // The banner lines have no Text until a round ends: Renderer::drawEntities throws
+  // "Text has zero width" for an empty string.
+  ids.bannerTitle = scene.createEntity();
+  ids.bannerHint = scene.createEntity();
+  ids.font = font;
   return ids;
 }
 
@@ -58,6 +96,20 @@ void updateHud(engine::Scene &scene, const HudIds &ids, const Status &status,
   set(ids.bombs, bombsLabel(status.bombsLeft));
   set(ids.pools, poolLabel(usage));
   set(ids.status, statusLabel(status.state));
+  const Banner banner = bannerLabels(status.state);
+  const auto setBanner = [&](engine::EntityId id, const std::string &value, float y) {
+    if (value.empty()) {
+      scene.removeText(id);
+      return;
+    }
+    if (engine::Text *text = scene.getText(id))
+      text->val = value;
+    else
+      scene.addText(id, engine::Text{value, ids.font, engine::Color{255, 215, 90, 255}});
+    scene.transform(id).position = bannerPosition(value, y);
+  };
+  setBanner(ids.bannerTitle, banner.title, kBannerTitleY);
+  setBanner(ids.bannerHint, banner.hint, kBannerHintY);
 }
 
 } // namespace invaders
