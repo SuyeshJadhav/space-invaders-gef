@@ -43,6 +43,7 @@ add_invaders_test(score)
 add_invaders_test(rack_speed)
 add_invaders_test(waves)
 add_invaders_test(alien_fire)
+add_invaders_test(world_start)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # The app shell: --help must exit 0 without a window, a bad option must fail.

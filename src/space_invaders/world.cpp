@@ -134,6 +134,11 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
 }
 
 void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
+  if (turret_ != 0) {
+    clear(scene);
+    ++status_.round;
+  }
+  restartPending_ = false;
   const int round = status_.round;
   const int hiScore = status_.hiScore;
   status_ = Status{};
@@ -156,10 +161,8 @@ void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
 
 void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
                          const engine::KeyboardState &previous, std::int64_t tick, float dt) {
-  if (restartPending_) {
-    restartPending_ = false;
+  if (restartPending_)
     reset(scene, tick);
-  }
   mapper_.raise(events_, now, previous, tick);
   events_.run(scene, tick);
   if (status_.state == RoundState::Playing) {

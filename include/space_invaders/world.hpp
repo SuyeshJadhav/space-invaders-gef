@@ -37,7 +37,8 @@ public:
   InvadersWorld(InvadersWorld &&) = delete;
   InvadersWorld &operator=(InvadersWorld &&) = delete;
 
-  /** Spawns the turret and the rack and resets score, lives, bombs and state. */
+  /** Spawns the turret and the rack and resets score, lives, bombs and state.
+   *  Calling again on the same scene starts a new round. */
   void start(engine::Scene &, std::int64_t tick);
   /** clear + next round + start. Safe any number of times. */
   void reset(engine::Scene &, std::int64_t tick);
