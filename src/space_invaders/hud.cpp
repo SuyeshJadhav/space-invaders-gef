@@ -56,7 +56,7 @@ glm::vec2 bannerPosition(const std::string &line, float y) {
 }
 
 namespace {
-constexpr float kBannerTitleY = 480.f, kBannerHintY = 540.f;
+constexpr float kBannerTitleY = 620.f, kBannerHintY = 680.f;
 constexpr float kLegendFirstY = 800.f, kLegendStepY = 48.f;
 } // namespace
 
