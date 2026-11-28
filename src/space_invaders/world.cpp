@@ -52,6 +52,16 @@ InvadersWorld::InvadersWorld(Config config, AllocationMode mode, std::uint32_t s
       [this](const PlayerHit &event, engine::Scene &scene) { onPlayerHit(scene, event); });
   events_.subscribe<PlayerRespawn>(
       [this](const PlayerRespawn &event, engine::Scene &scene) { onPlayerRespawn(scene, event); });
+  // Left+Right pressed within chordWindowTicks of each other: the smart bomb. Each key
+  // still moves the turret on its own.
+  bombChord_ = mapper_.addChord({engine::SC::SDL_SCANCODE_LEFT, engine::SC::SDL_SCANCODE_RIGHT},
+                                cfg_.chordWindowTicks);
+  if (bombChord_ < 0)
+    throw std::logic_error("InvadersWorld: the smart-bomb chord was not registered");
+  events_.subscribe<engine::events::inputChordEvent>(
+      [this](const engine::events::inputChordEvent &event, engine::Scene &scene) {
+        onBombChord(scene, event);
+      });
 }
 
 InvadersWorld::~InvadersWorld() { releaseObjects(); }

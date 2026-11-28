@@ -3,6 +3,9 @@
 #include <engine/log.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <map>
+#include <utility>
 
 namespace invaders {
 
@@ -34,6 +37,41 @@ void InvadersWorld::onCollision(engine::Scene &scene, const engine::events::coll
       return;
     }
   }
+}
+
+void InvadersWorld::onBombChord(engine::Scene &scene,
+                                const engine::events::inputChordEvent &event) {
+  if (!event.pressed || event.chord != bombChord_)
+    return;
+  const std::int64_t tick = events_.now();
+  if (status_.state != RoundState::Playing || !turretAlive_ || status_.bombsLeft <= 0 ||
+      tick - lastBombTick_ < cfg_.smartBombCooldownTicks)
+    return;
+  // The lowest living alien of each column, and the column's centre x.
+  std::map<int, const Alien *> lowest;
+  for (const Alien *alien : alienList_) {
+    auto &slot = lowest[alien->column];
+    if (!slot || alien->row > slot->row)
+      slot = alien;
+  }
+  if (lowest.empty())
+    return;
+  const float turretCentre = scene.transform(turret_).position.x + cfg_.turretSize.x / 2;
+  std::vector<std::pair<float, const Alien *>> byDistance; // ties keep the lower column first
+  for (const auto &[column, alien] : lowest) {
+    const float centre = scene.transform(alien->entity).position.x + cfg_.alienSize.x / 2;
+    byDistance.emplace_back(std::abs(centre - turretCentre), alien);
+  }
+  std::stable_sort(byDistance.begin(), byDistance.end(),
+                   [](const auto &a, const auto &b) { return a.first < b.first; });
+  const std::size_t kills =
+      std::min(byDistance.size(), static_cast<std::size_t>(cfg_.smartBombColumns));
+  for (std::size_t i = 0; i < kills; ++i)
+    events_.raise(AlienKilled{{}, byDistance[i].second->entity, KillCause::SmartBomb}, tick);
+  clearAlienBullets(scene);
+  --status_.bombsLeft;
+  lastBombTick_ = tick;
+  engine::log::info("invaders: smart bomb kills={} left={}", kills, status_.bombsLeft);
 }
 
 void InvadersWorld::clearAlienBullets(engine::Scene &scene) {

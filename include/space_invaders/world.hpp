@@ -13,6 +13,7 @@
 #include <engine/physics.hpp>
 
 #include <cstdint>
+#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -87,6 +88,7 @@ private:
   void onPlayerRespawn(engine::Scene &, const PlayerRespawn &);
   void updateAlienFire(engine::Scene &, std::int64_t tick);
   void clearAlienBullets(engine::Scene &);
+  void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
 
   Config cfg_;
   AllocationMode mode_;
@@ -111,6 +113,8 @@ private:
   int direction_ = 1;
   std::int64_t nextRackTick_ = 0;
   std::int64_t nextFireTick_ = 0;
+  int bombChord_ = -1;
+  std::int64_t lastBombTick_ = std::numeric_limits<std::int64_t>::min() / 2;
   bool leftHeld_ = false;
   bool rightHeld_ = false;
   bool restartPending_ = false;
