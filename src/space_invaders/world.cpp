@@ -166,17 +166,14 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
 }
 
 void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
-  if (turret_ != 0) {
+  if (turret_ != 0)
     clear(scene);
-    ++status_.round;
-  }
   restartPending_ = false;
   waveStartPending_ = false;
   finalLifeHitPending_ = false;
-  const int round = status_.round;
   const int hiScore = status_.hiScore;
   status_ = Status{};
-  status_.round = round;
+  status_.round = nextRound_++;
   status_.hiScore = hiScore;
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
@@ -191,8 +188,8 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
 }
 
 void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
-  clear(scene);
-  ++status_.round;
+  // An explicit reset also advances the round if called before the first start.
+  nextRound_ = status_.round + 1;
   start(scene, tick);
 }
 

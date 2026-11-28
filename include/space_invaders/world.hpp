@@ -174,6 +174,7 @@ private:
   std::vector<Effect *> effectList_;
 
   Status status_;
+  int nextRound_ = 0;
   engine::EntityId turret_ = 0;
   bool turretAlive_ = false;
   bool finalLifeHitPending_ = false;
