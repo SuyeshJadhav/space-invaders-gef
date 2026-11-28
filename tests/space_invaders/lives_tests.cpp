@@ -24,21 +24,21 @@ int main() {
       }
       req(firstShot == 60);
     }
-    // alien_bullets_capped: a fast gun in both modes still never exceeds 3 live bullets,
-    // and the 3 are really reached. (Heap mode has no pool limit; only the count holds.)
+    // A cap below the three available shot kinds exercises the count limit in heap mode.
     for (auto mode : {AllocationMode::Pool, AllocationMode::Heap}) {
       Config g = f;
       g.reloadRates = {0, 0, 0, 0, 0};
+      g.maxAlienBullets = 2;
       g.lives = 1000;
       Harness h(g, mode, 99);
       std::size_t most = 0;
       for (int i = 0; i < 500; ++i) {
         h.idle(1);
         most = std::max(most, h.world.alienBulletCount());
-        req(h.world.alienBulletCount() <= 3);
+        req(h.world.alienBulletCount() <= 2);
         req(h.world.alienBulletAllocator().size() == h.world.alienBulletCount());
       }
-      req(most == 3);
+      req(most == 2);
     }
     {
       // determinism: same seed and inputs, pool vs heap, match after 1200 ticks
