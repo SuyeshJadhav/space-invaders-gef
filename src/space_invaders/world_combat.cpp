@@ -12,10 +12,23 @@
 
 namespace invaders {
 
-void InvadersWorld::resolveShotCrossings(engine::Scene &scene, std::int64_t tick, float dt) {
+void InvadersWorld::resolveShotContacts(engine::Scene &scene, std::int64_t tick, float dt) {
+  std::vector<SweptContact> contacts;
+  findBunkerHits(scene, dt, contacts);
+  findShotCrossings(scene, dt, contacts);
+  if (contacts.empty())
+    return;
+  // Earliest contact wins. Stable ordering gives a shield priority on an exact tie.
+  std::ranges::stable_sort(contacts, {}, &SweptContact::first);
+  for (const auto &contact : contacts)
+    std::visit([&](const auto &event) { events_.raise(event, tick); }, contact.second);
+  events_.run(scene, tick); // A shot may be off-screen by the end of this tick.
+}
+
+void InvadersWorld::findShotCrossings(engine::Scene &scene, float dt,
+                                     std::vector<SweptContact> &contacts) const {
   if (!cfg_.shotCancelsAlienShot)
     return;
-  std::vector<std::pair<float, ShotsCrossed>> crossings;
   for (const Bullet *player : playerShots_) {
     const auto playerEnd = scene.transform(player->entity).position;
     const float playerTravel = scene.getRigidBody(player->entity)->velocity.y * dt;
@@ -27,8 +40,12 @@ void InvadersWorld::resolveShotCrossings(engine::Scene &scene, std::int64_t tick
 
       // Both shots travel vertically. Sweep the player shot relative to the moving alien shot.
       const float end = playerEnd.y - alienEnd.y;
-      if (end > -cfg_.playerBulletSize.y && end < cfg_.alienBulletSize.y)
-        continue; // The engine reports endpoint overlaps.
+      const bool overlapAtEnd = end > -cfg_.playerBulletSize.y && end < cfg_.alienBulletSize.y;
+      if (overlapAtEnd && std::ranges::none_of(contacts, [&](const SweptContact &contact) {
+            const auto *hit = std::get_if<BunkerHit>(&contact.second);
+            return hit && (hit->shot == player->entity || hit->shot == alien->entity);
+          }))
+        continue; // The engine handles endpoint overlaps that do not compete with a bunker hit.
       const float travel = playerTravel - scene.getRigidBody(alien->entity)->velocity.y * dt;
       if (travel == 0.f)
         continue;
@@ -38,18 +55,12 @@ void InvadersWorld::resolveShotCrossings(engine::Scene &scene, std::int64_t tick
       const float enter = std::max(0.f, std::min(top, bottom));
       const float exit = std::min(1.f, std::max(top, bottom));
       if (enter < exit) {
-        const glm::vec2 position{playerEnd.x, playerEnd.y - (1.f - enter) * playerTravel};
-        crossings.emplace_back(enter, ShotsCrossed{{}, player->entity, alien->entity, position});
+        const glm::vec2 position{
+            playerEnd.x, overlapAtEnd ? playerEnd.y : playerEnd.y - (1.f - enter) * playerTravel};
+        contacts.emplace_back(enter, ShotsCrossed{{}, player->entity, alien->entity, position});
       }
     }
   }
-  if (crossings.empty())
-    return;
-  std::stable_sort(crossings.begin(), crossings.end(),
-                   [](const auto &a, const auto &b) { return a.first < b.first; });
-  for (const auto &crossing : crossings)
-    events_.raise(crossing.second, tick);
-  events_.run(scene, tick); // A crossed shot may also be off-screen by the end of this tick.
 }
 
 void InvadersWorld::onShotsCrossed(engine::Scene &scene, const ShotsCrossed &event) {

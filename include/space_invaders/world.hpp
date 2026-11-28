@@ -19,6 +19,8 @@
 #include <limits>
 #include <optional>
 #include <unordered_map>
+#include <utility>
+#include <variant>
 #include <vector>
 
 namespace invaders {
@@ -104,18 +106,22 @@ public:
   }
 
 private:
+  using SweptContact = std::pair<float, std::variant<BunkerHit, ShotsCrossed>>;
+
   void releaseObjects() noexcept;
   void spawnTurret(engine::Scene &);
   void spawnRack(engine::Scene &);
   void spawnBunkers(engine::Scene &);
   void clearBunkers(engine::Scene &) noexcept;
   void destroyCell(engine::Scene &, const CellIndex &) noexcept;
-  void resolveBunkerHits(engine::Scene &, std::int64_t tick, float dt);
+  void findBunkerHits(engine::Scene &, float dt, std::vector<SweptContact> &) const;
+  void onBunkerHit(engine::Scene &, const BunkerHit &);
   void eraseCellsUnderRack(engine::Scene &);
   void startWave(engine::Scene &, std::int64_t tick);
   void onInput(engine::Scene &, const engine::events::inputEvent &);
   void moveTurret(engine::Scene &);
-  void resolveShotCrossings(engine::Scene &, std::int64_t tick, float dt);
+  void resolveShotContacts(engine::Scene &, std::int64_t tick, float dt);
+  void findShotCrossings(engine::Scene &, float dt, std::vector<SweptContact> &) const;
   void onShotsCrossed(engine::Scene &, const ShotsCrossed &);
   void cancelShots(engine::Scene &, Bullet *player, Bullet *alien, glm::vec2 position);
   void despawnBullets(engine::Scene &);

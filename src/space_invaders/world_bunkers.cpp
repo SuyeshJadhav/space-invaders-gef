@@ -59,35 +59,44 @@ bool InvadersWorld::bunkerCellAlive(const CellIndex &index) const {
          bunkerMaskHas(index.row, index.col) && cellGrid_[bunkerFlatIndex(index)] != nullptr;
 }
 
-void InvadersWorld::resolveBunkerHits(engine::Scene &scene, std::int64_t tick, float dt) {
+void InvadersWorld::findBunkerHits(engine::Scene &scene, float dt,
+                                  std::vector<SweptContact> &contacts) const {
   if (bunkerCellCount() == 0)
     return;
-  const auto resolve = [&](const std::vector<Bullet *> &shots, glm::vec2 size, int travelY) {
-    for (std::size_t i = 0; i < shots.size();) {
-      Bullet *shot = shots[i];
+  const auto findHits = [&](const std::vector<Bullet *> &shots, glm::vec2 size, int travelY) {
+    for (const Bullet *shot : shots) {
       const auto pos = scene.transform(shot->entity).position;
       const auto velocity = scene.getRigidBody(shot->entity)->velocity;
       const auto [sweptPos, sweptSize] = sweptRect(pos, size, velocity, dt);
-      const auto candidates = cellsOverlapping(sweptPos, sweptSize, travelY, cfg_);
-      const auto hit = std::ranges::find_if(candidates, [this](const CellIndex &cell) {
-        return bunkerCellAlive(cell);
-      });
-      if (hit == candidates.end()) {
-        ++i;
-        continue;
+      const float travel = velocity.y * dt;
+      const float leadingStart = pos.y - travel + (travel > 0.f ? size.y : 0.f);
+      for (const auto &cell : cellsOverlapping(sweptPos, sweptSize, travelY, cfg_)) {
+        if (!bunkerCellAlive(cell))
+          continue;
+        const float edge = bunkerCellPosition(cell, cfg_).y + (travel < 0.f ? kBunkerCellSize : 0.f);
+        const float enter = travel == 0.f ? 0.f : std::max(0.f, (edge - leadingStart) / travel);
+        contacts.emplace_back(enter, BunkerHit{{}, shot->entity, cell});
       }
-      destroyBullet(scene, shot);
-      const int radius = std::max(0, cfg_.bunkerSplash);
-      for (const auto &cell : splashCells(*hit, radius))
-        destroyCell(scene, cell);
-      const float inset = radius * kBunkerCellSize;
-      const float width = kBunkerCellSize + 2.f * inset;
-      spawnEffect(scene, EffectKind::Puff,
-                  bunkerCellPosition(*hit, cfg_) - glm::vec2{inset, inset}, {width, width}, tick);
     }
   };
-  resolve(playerShots_, cfg_.playerBulletSize, -1);
-  resolve(enemyShots_, cfg_.alienBulletSize, +1);
+  findHits(playerShots_, cfg_.playerBulletSize, -1);
+  findHits(enemyShots_, cfg_.alienBulletSize, +1);
+}
+
+void InvadersWorld::onBunkerHit(engine::Scene &scene, const BunkerHit &event) {
+  const auto shot = bulletByEntity_.find(event.shot);
+  if (status_.state != RoundState::Playing || shot == bulletByEntity_.end() ||
+      !bunkerCellAlive(event.cell))
+    return;
+  destroyBullet(scene, shot->second);
+  const int radius = std::max(0, cfg_.bunkerSplash);
+  for (const auto &cell : splashCells(event.cell, radius))
+    destroyCell(scene, cell);
+  const float inset = radius * kBunkerCellSize;
+  const float width = kBunkerCellSize + 2.f * inset;
+  spawnEffect(scene, EffectKind::Puff,
+              bunkerCellPosition(event.cell, cfg_) - glm::vec2{inset, inset}, {width, width},
+              events_.now());
 }
 
 void InvadersWorld::eraseCellsUnderRack(engine::Scene &scene) {

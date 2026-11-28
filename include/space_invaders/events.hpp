@@ -50,6 +50,12 @@ struct ShotsCrossed : engine::events::simpleEvent {
   glm::vec2 position{};
 };
 
+/** A shot reached a bunker cell during the physics step. */
+struct BunkerHit : engine::events::simpleEvent {
+  engine::EntityId shot = 0;
+  CellIndex cell{};
+};
+
 struct RoundEnded : engine::events::simpleEvent {
   RoundState result = RoundState::Lost;
   int round = 0;
