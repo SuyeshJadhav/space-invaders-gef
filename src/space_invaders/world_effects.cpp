@@ -26,6 +26,14 @@ void InvadersWorld::spawnEffect(engine::Scene &scene, EffectKind kind, glm::vec2
   }
 }
 
+void InvadersWorld::clearEffects(engine::Scene &scene) {
+  for (Effect *effect : effectList_) {
+    scene.destroyEntity(effect->entity);
+    effects_.destroy(effect);
+  }
+  effectList_.clear();
+}
+
 void InvadersWorld::updateEffects(engine::Scene &scene, std::int64_t tick) {
   std::erase_if(effectList_, [&](Effect *effect) {
     if (tick < effect->expiresAt)

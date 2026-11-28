@@ -106,13 +106,10 @@ void InvadersWorld::clear(engine::Scene &scene) {
     scene.destroyEntity(bullet->entity);
   for (const Bullet *bullet : enemyShots_)
     scene.destroyEntity(bullet->entity);
-  for (const Effect *effect : effectList_)
-    scene.destroyEntity(effect->entity);
+  clearEffects(scene);
   clearBunkers(scene);
   removeSaucer(scene);
-  if (hud_)
-    hideSaucerScore(scene, *hud_);
-  saucerScoreUntil_.reset();
+  clearSaucerScore(scene);
   if (turret_ != 0)
     scene.destroyEntity(turret_);
   turret_ = 0;
@@ -171,7 +168,6 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.lives = cfg_.lives;
   status_.bombsLeft = cfg_.smartBombs;
   playerShotsEnded_ = 0;
-  rackPauseUntil_ = tick;
   lastSaucerPrize_ = 0;
   plungerCursor_.index = plungerCursor_.first;
   squigglyCursor_.index = squigglyCursor_.first;
@@ -225,10 +221,8 @@ void InvadersWorld::attachHud(engine::Scene &scene, engine::FontId font) {
 void InvadersWorld::refreshHud(engine::Scene &scene) {
   if (!hud_)
     return;
-  if (saucerScoreUntil_ && events_.now() >= *saucerScoreUntil_) {
-    hideSaucerScore(scene, *hud_);
-    saucerScoreUntil_.reset();
-  }
+  if (saucerScoreUntil_ && events_.now() >= *saucerScoreUntil_)
+    clearSaucerScore(scene);
   updateHud(scene, *hud_, status_, poolUsage());
 }
 

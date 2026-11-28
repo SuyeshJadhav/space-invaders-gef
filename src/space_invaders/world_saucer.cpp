@@ -56,6 +56,12 @@ void InvadersWorld::removeSaucer(engine::Scene &scene) noexcept {
   saucerDir_ = 0;
 }
 
+void InvadersWorld::clearSaucerScore(engine::Scene &scene) {
+  if (hud_)
+    hideSaucerScore(scene, *hud_);
+  saucerScoreUntil_.reset();
+}
+
 void InvadersWorld::onSaucerHit(engine::Scene &scene, const SaucerHit &event) {
   if (event.round != status_.round || status_.state != RoundState::Playing || !saucerActive() ||
       event.saucer != saucer_)

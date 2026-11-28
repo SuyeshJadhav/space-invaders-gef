@@ -122,6 +122,7 @@ private:
   void destroyBullet(engine::Scene &, Bullet *);
   void spawnEffect(engine::Scene &, EffectKind, glm::vec2 position, glm::vec2 size,
                    std::int64_t tick);
+  void clearEffects(engine::Scene &);
   void updateEffects(engine::Scene &, std::int64_t tick);
   void updatePlayerBlowUp(engine::Scene &, std::int64_t tick);
   void updateRack(engine::Scene &, std::int64_t tick);
@@ -137,6 +138,7 @@ private:
   void clearAlienBullets(engine::Scene &);
   void updateSaucer(engine::Scene &);
   void removeSaucer(engine::Scene &) noexcept;
+  void clearSaucerScore(engine::Scene &);
   void onSaucerHit(engine::Scene &, const SaucerHit &);
   void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
   void refreshHud(engine::Scene &);
