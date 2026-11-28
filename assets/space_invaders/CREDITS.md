@@ -15,16 +15,20 @@ The sprites in this directory are cut from one public-domain sprite sheet.
 ## What was changed
 
 `tools/prepare_invaders_assets.py` crops each sprite out of the sheet, trims it to its opaque
-pixels, centres it on a transparent canvas with the aspect ratio of the box it fills in the game
-(the alien shot is instead stretched vertically by repeating pixel rows, because the source
-drip is only 7x7 pixels), and scales it 4x with nearest-neighbour. Re-running the script on the
-original `8Bit.png` reproduces these files exactly.
+pixels, centres it (equal padding left and right) on a transparent canvas with the aspect ratio
+of the box it fills in the game (the alien shot is instead stretched vertically by repeating
+pixel rows, because the source drip is only 7x7 pixels), and scales it 4x with nearest-neighbour.
+The sheet has one frame per alien, so the script also generates each alien's second frame
+(`*_b.png`) by moving the lower 45 percent of the sprite, its legs, one source pixel to the
+right. Re-running the script on the original `8Bit.png` reproduces these files pixel for pixel
+(the PNG bytes can differ with the Pillow version).
 
 | File | Used for |
 |---|---|
 | `alien_squid.png` | top alien row, 30 points |
 | `alien_moth.png` | alien rows 2 and 3, 20 points |
 | `alien_crab.png` | alien rows 4 and 5, 10 points |
+| `alien_squid_b.png`, `alien_moth_b.png`, `alien_crab_b.png` | second animation frame of each alien, shown on every other rack step (generated, see above) |
 | `turret.png` | the player's ship |
 | `alien_bullet.png` | alien shots |
 

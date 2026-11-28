@@ -7,6 +7,7 @@
 #include <engine/window.hpp>
 
 #include <filesystem>
+#include <set>
 
 #ifndef INVADERS_ASSET_DIR
 #error "INVADERS_ASSET_DIR must be defined for this test"
@@ -21,8 +22,10 @@ namespace fs = std::filesystem;
 namespace {
 
 int loadedCount(const SpriteSet &s) {
-  return int(s.alien[0].has_value()) + int(s.alien[1].has_value()) + int(s.alien[2].has_value()) +
-         int(s.turret.has_value()) + int(s.alienBullet.has_value());
+  int count = int(s.turret.has_value()) + int(s.alienBullet.has_value());
+  for (std::size_t band = 0; band < 3; ++band)
+    count += int(s.alien[band].has_value()) + int(s.alienB[band].has_value());
+  return count;
 }
 
 } // namespace
@@ -33,23 +36,27 @@ int main() {
     engine::Window window("assets test", 320, 240);
     engine::Renderer renderer(window);
 
-    // The shipped directory loads all five sprites, and each handle is a usable texture.
+    // The shipped directory loads all eight sprites, and each handle is a usable texture.
     {
       const SpriteSet sprites = loadSprites(renderer, INVADERS_ASSET_DIR);
-      req(loadedCount(sprites) == 5);
-      for (auto id : {*sprites.alien[0], *sprites.alien[1], *sprites.alien[2], *sprites.turret,
-                      *sprites.alienBullet})
+      req(loadedCount(sprites) == 8);
+      std::set<engine::TextureId> ids;
+      for (std::size_t band = 0; band < 3; ++band) {
+        ids.insert(*sprites.alien[band]);
+        ids.insert(*sprites.alienB[band]);
+      }
+      ids.insert(*sprites.turret);
+      ids.insert(*sprites.alienBullet);
+      req(ids.size() == 8); // eight different files give eight different textures
+      for (auto id : ids)
         renderer.drawTexture(id, {0.f, 0.f}, {16.f, 16.f}); // throws if the id is not valid
-      // Five different files give five different textures.
-      req(*sprites.alien[0] != *sprites.alien[1] && *sprites.alien[1] != *sprites.alien[2] &&
-          *sprites.alien[2] != *sprites.turret && *sprites.turret != *sprites.alienBullet);
     }
     // The same directory without its trailing slash works too.
     {
       std::string dir = INVADERS_ASSET_DIR;
       while (!dir.empty() && dir.back() == '/')
         dir.pop_back();
-      req(loadedCount(loadSprites(renderer, dir)) == 5);
+      req(loadedCount(loadSprites(renderer, dir)) == 8);
     }
     // A missing directory gives the all-colour fallback and does not throw.
     {

@@ -22,6 +22,7 @@ SpriteSet loadSprites(engine::Renderer &renderer, const std::string &directory) 
   };
   SpriteSet sprites;
   sprites.alien = {load("alien_squid.png"), load("alien_moth.png"), load("alien_crab.png")};
+  sprites.alienB = {load("alien_squid_b.png"), load("alien_moth_b.png"), load("alien_crab_b.png")};
   sprites.turret = load("turret.png");
   sprites.alienBullet = load("alien_bullet.png");
   return sprites;
