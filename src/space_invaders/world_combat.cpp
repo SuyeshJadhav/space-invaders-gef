@@ -109,7 +109,8 @@ void InvadersWorld::onPlayerHit(engine::Scene &scene, const PlayerHit &event) {
   --status_.lives;
   turretAlive_ = false;
   blowUpUntil_ = events_.now() + cfg_.playerBlowUpTicks;
-  scene.addShape(turret_, makeShape(cfg_.turretSize, engine::Color{255, 80, 40, 255}, std::nullopt));
+  scene.addShape(turret_,
+                 makeShape(cfg_.turretSize, engine::Color{255, 80, 40, 255}, sprites_.playerBlast));
   scene.removeCollider(turret_);
   clearAlienBullets(scene);
   engine::log::info("invaders: player hit lives={}", status_.lives);

@@ -16,7 +16,7 @@ void InvadersWorld::spawnEffect(engine::Scene &scene, EffectKind kind, glm::vec2
   Effect *effect = nullptr;
   try {
     scene.transform(entity).position = position;
-    scene.addShape(entity, makeShape(size, color, std::nullopt));
+    scene.addShape(entity, makeShape(size, color, blast ? sprites_.alienBlast : std::nullopt));
     effect = effects_.create(Effect{kind, entity, tick + duration});
     effectList_.push_back(effect);
   } catch (...) {

@@ -20,7 +20,7 @@ void InvadersWorld::spawnBunkers(engine::Scene &scene) {
         const auto entity = scene.createEntity();
         try {
           scene.transform(entity).position = bunkerCellPosition(index, cfg_);
-          scene.addShape(entity, engine::Shape{size, {72, 220, 90, 255}, std::nullopt});
+          scene.addShape(entity, makeShape(size, {72, 220, 90, 255}, sprites_.bunker));
           cell = cells_.create(BunkerCell{index, entity});
         } catch (...) {
           scene.destroyEntity(entity);

@@ -18,6 +18,7 @@ struct SpriteSet {
   std::array<std::optional<engine::TextureId>, 3> alienB;
   std::optional<engine::TextureId> turret;
   std::optional<engine::TextureId> alienBullet;
+  std::optional<engine::TextureId> saucer, alienBlast, playerBlast, bunker;
 };
 
 /** 0 for the top (30 point) row, 1 for rows 1 and 2 (20 points), 2 for rows 3 and 4 (10). */

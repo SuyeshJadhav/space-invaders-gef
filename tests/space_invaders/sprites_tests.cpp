@@ -101,5 +101,49 @@ int main() {
       req(h.world.status().round == 1);
       requireTexturedRack(h);
     }
+
+    SpriteSet optional = testSprites();
+    optional.saucer = 40;
+    optional.alienBlast = 41;
+    optional.playerBlast = 42;
+    optional.bunker = 43;
+    for (const SpriteSet *set : {&optional, static_cast<SpriteSet *>(nullptr)}) {
+      Harness h(fastSaucerConfig(), AllocationMode::Pool, 481, set);
+      const auto expectTexture = [&](engine::EntityId id, engine::TextureId texture) {
+        if (set)
+          req(hasTexture(h.scene, id, texture));
+        else
+          req(untextured(h.scene, id));
+      };
+      int cells = 0;
+      for (const auto &[id, shape] : h.scene.shapes()) {
+        if (shape.size == glm::vec2(8.f, 8.f)) {
+          req(!h.scene.getCollider(id));
+          expectTexture(id, 43);
+          ++cells;
+        }
+      }
+      req(cells == 296);
+      h.idle(65);
+      req(h.world.saucerActive());
+      expectTexture(h.world.saucer(), 40);
+
+      const auto victim = h.world.alienAt(4, 5)->entity;
+      const auto position = h.scene.transform(victim).position;
+      h.world.events().raise(AlienKilled{{}, victim}, h.tick);
+      h.world.events().raise(PlayerHit{{}, 0}, h.tick);
+      h.idle(1);
+      engine::EntityId blast = 0;
+      for (const auto &[id, shape] : h.scene.shapes())
+        if (shape.size == glm::vec2(48.f, 32.f) && h.scene.transform(id).position == position &&
+            !h.scene.getCollider(id))
+          blast = id;
+      req(blast != 0 && !h.scene.hasEntity(victim));
+      expectTexture(blast, 41);
+      expectTexture(h.world.turret(), 42);
+      h.idle(8);
+      req(h.scene.getShape(h.world.turret())->flipX);
+      expectTexture(h.world.turret(), 42);
+    }
   });
 }

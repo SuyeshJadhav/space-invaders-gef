@@ -38,7 +38,7 @@ void InvadersWorld::updateSaucer(engine::Scene &scene) {
   try {
     scene.transform(entity).position = {direction > 0 ? left : right - cfg_.saucerSize.x,
                                         cfg_.saucerY};
-    scene.addShape(entity, engine::Shape{cfg_.saucerSize, {230, 40, 40, 255}, std::nullopt});
+    scene.addShape(entity, makeShape(cfg_.saucerSize, {230, 40, 40, 255}, sprites_.saucer));
     scene.addCollider(entity, engine::Collider{cfg_.saucerSize});
   } catch (...) {
     scene.destroyEntity(entity);
