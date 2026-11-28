@@ -99,6 +99,7 @@ void InvadersWorld::clear(engine::Scene &scene) {
   for (const Bullet *bullet : enemyShots_)
     scene.destroyEntity(bullet->entity);
   clearBunkers(scene);
+  removeSaucer(scene);
   if (turret_ != 0)
     scene.destroyEntity(turret_);
   turret_ = 0;
@@ -182,6 +183,7 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
     resolveBunkerHits(scene, dt);
     updateRack(scene, tick);
     updateAlienFire(scene, tick);
+    updateSaucer(scene);
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);

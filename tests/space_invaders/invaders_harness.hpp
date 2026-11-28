@@ -33,6 +33,13 @@ inline invaders::Config arcadeFireConfig() {
   return config;
 }
 
+inline invaders::Config fastSaucerConfig() {
+  auto config = quietConfig();
+  config.rackStepX = 1000.f; // Every rack step hits a side and drops.
+  config.saucerIntervalTicks = 10;
+  return config;
+}
+
 /** World + Scene + synthetic keyboard. One step() is one tick at 60 Hz. */
 struct Harness {
   engine::Scene scene;

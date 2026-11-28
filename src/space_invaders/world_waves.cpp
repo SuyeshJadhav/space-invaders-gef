@@ -6,6 +6,8 @@ namespace invaders {
 
 void InvadersWorld::startWave(engine::Scene &scene, std::int64_t tick) {
   clearBunkers(scene);
+  removeSaucer(scene);
+  saucerTimer_ = cfg_.saucerIntervalTicks;
   direction_ = 1;
   spawnRack(scene);
   spawnBunkers(scene);

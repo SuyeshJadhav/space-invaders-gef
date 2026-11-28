@@ -78,6 +78,9 @@ public:
   std::size_t bunkerCellCount() const noexcept { return cells_.size(); }
   std::size_t bunkerCellCount(int bunker) const;
   bool bunkerCellAlive(const CellIndex &) const;
+  bool saucerActive() const noexcept { return saucer_ != 0; }
+  engine::EntityId saucer() const noexcept { return saucer_; }
+  int saucerDirection() const noexcept { return saucerDir_; }
   PoolUsage poolUsage() const noexcept;
 
   const engine::memory::objectAllocator<Alien> &alienAllocator() const noexcept {
@@ -118,6 +121,8 @@ private:
   void onPlayerRespawn(engine::Scene &, const PlayerRespawn &);
   void updateAlienFire(engine::Scene &, std::int64_t tick);
   void clearAlienBullets(engine::Scene &);
+  void updateSaucer(engine::Scene &);
+  void removeSaucer(engine::Scene &) noexcept;
   void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
   void refreshHud(engine::Scene &);
   /** The texture for an alien of `row` on the current animation frame. */
@@ -152,6 +157,9 @@ private:
   glm::vec2 rackRef_{};
   std::int64_t nextRackTick_ = 0;
   std::int64_t fireHoldUntil_ = 0;
+  engine::EntityId saucer_ = 0;
+  int saucerDir_ = 0;
+  std::int64_t saucerTimer_ = 0;
   ColumnCursor plungerCursor_{0, 0, 15};
   ColumnCursor squigglyCursor_{6, 6, 20};
   int bombChord_ = -1;
