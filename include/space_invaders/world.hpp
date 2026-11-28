@@ -2,6 +2,7 @@
 
 #include <space_invaders/config.hpp>
 #include <space_invaders/events.hpp>
+#include <space_invaders/hud.hpp>
 #include <space_invaders/objects.hpp>
 #include <space_invaders/rng.hpp>
 
@@ -14,6 +15,7 @@
 
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
@@ -44,6 +46,9 @@ public:
   /** Fires the turret's shot if allowed: Playing, turret alive and fewer than
    *  maxPlayerBullets live (and the pool not full). Returns whether a shot was created. */
   bool tryFirePlayer(engine::Scene &, std::int64_t tick);
+  /** Creates the HUD text entities. The ids survive clear() and reset(), because the
+   *  renderer caches text by EntityId. */
+  void attachHud(engine::Scene &, engine::FontId);
 
   engine::events::eventManager &events() noexcept { return events_; }
   const Status &status() const noexcept { return status_; }
@@ -89,6 +94,7 @@ private:
   void updateAlienFire(engine::Scene &, std::int64_t tick);
   void clearAlienBullets(engine::Scene &);
   void onBombChord(engine::Scene &, const engine::events::inputChordEvent &);
+  void refreshHud(engine::Scene &);
 
   Config cfg_;
   AllocationMode mode_;
@@ -118,6 +124,7 @@ private:
   bool leftHeld_ = false;
   bool rightHeld_ = false;
   bool restartPending_ = false;
+  std::optional<HudIds> hud_;
 };
 
 } // namespace invaders

@@ -133,6 +133,7 @@ void InvadersWorld::start(engine::Scene &scene, std::int64_t tick) {
   status_.aliveAliens = static_cast<int>(alienList_.size());
   nextRackTick_ = tick + rackStepInterval(status_.aliveAliens);
   nextFireTick_ = tick + alienFireGap(status_.aliveAliens, cfg_);
+  refreshHud(scene);
 }
 
 void InvadersWorld::reset(engine::Scene &scene, std::int64_t tick) {
@@ -158,6 +159,17 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
   }
   engine::events::raiseCollisions(events_, physics_, scene, tick);
   events_.run(scene, tick);
+  refreshHud(scene);
+}
+
+void InvadersWorld::attachHud(engine::Scene &scene, engine::FontId font) {
+  hud_ = createHud(scene, font);
+  refreshHud(scene);
+}
+
+void InvadersWorld::refreshHud(engine::Scene &scene) {
+  if (hud_)
+    updateHud(scene, *hud_, status_, poolUsage());
 }
 
 std::vector<const Alien *> InvadersWorld::aliens() const {
