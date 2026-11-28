@@ -36,4 +36,35 @@ int columnUnder(float x, float rackLeftX, const Config &config) noexcept {
   return -1;
 }
 
+float waveStartDrop(int wave, const Config &config) noexcept {
+  const int entries = static_cast<int>(config.waveStartDrops.size());
+  if (wave <= entries)
+    return config.waveStartDrops[std::max(1, wave) - 1];
+  // The first height is used only once. Loop through the remaining entries.
+  return config.waveStartDrops[1 + (wave - 2) % (entries - 1)];
+}
+
+int saucerPrize(int playerShotsEnded, const Config &config) noexcept {
+  const int cycle =
+      std::clamp(config.saucerPrizeCycle, 1, static_cast<int>(config.saucerPrizes.size()));
+  return config.saucerPrizes[playerShotsEnded % cycle];
+}
+
+int saucerDirectionFor(int playerShotsEnded, const Config &config) noexcept {
+  const bool odd = playerShotsEnded % 2 != 0;
+  return odd == config.saucerOddShotsGoRight ? 1 : -1;
+}
+
+bool saucerTimerRuns(float rackTopY, const Config &config) noexcept {
+  return rackTopY > config.rackOrigin.y;
+}
+
+bool extraLifeDue(int score, bool alreadyAwarded, const Config &config) noexcept {
+  return config.extraLifeScore > 0 && !alreadyAwarded && score >= config.extraLifeScore;
+}
+
+float rackStepXFor(int alive, const Config &config) noexcept {
+  return alive == 1 ? config.lastAlienStepX : config.rackStepX;
+}
+
 } // namespace invaders

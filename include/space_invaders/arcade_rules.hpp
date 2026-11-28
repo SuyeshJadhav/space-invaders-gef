@@ -26,4 +26,11 @@ bool reloadAllows(const std::vector<int> &otherLiveSteps, int reloadRate) noexce
 int nextTableColumn(ColumnCursor &) noexcept;
 int columnUnder(float x, float rackLeftX, const Config &) noexcept;
 
+float waveStartDrop(int wave, const Config &) noexcept;
+int saucerPrize(int playerShotsEnded, const Config &) noexcept;
+int saucerDirectionFor(int playerShotsEnded, const Config &) noexcept;
+bool saucerTimerRuns(float rackTopY, const Config &) noexcept;
+bool extraLifeDue(int score, bool alreadyAwarded, const Config &) noexcept;
+float rackStepXFor(int alive, const Config &) noexcept;
+
 } // namespace invaders
