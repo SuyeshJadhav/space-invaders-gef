@@ -59,7 +59,7 @@ int main() {
     req(containsTextAnchor(kAllocation, kAllocationHeading));
     req(containsTextAnchor(kAllocation, kPoolsText));
     req(containsTextAnchor(kAllocation, kCellPoolsText));
-    req(containsTextAnchor(hud, kStatusText));
+    req(containsTextAnchor(kWave, kStatusText));
     req(containsTextAnchor(kControls, kControlsHeading));
     for (Point anchor : kLegendText)
       req(containsTextAnchor(kControls, anchor));

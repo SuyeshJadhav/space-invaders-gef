@@ -28,7 +28,7 @@ inline constexpr Point kBombsText{40, 250};
 inline constexpr Point kAllocationHeading{40, 303};
 inline constexpr Point kPoolsText{40, 333};
 inline constexpr Point kCellPoolsText{40, 370};
-inline constexpr Point kStatusText{40, 422};
+inline constexpr Point kStatusText{156, 142};
 inline constexpr Point kControlsHeading{40, 472};
 inline constexpr int kBannerTitleY = 310;
 inline constexpr int kBannerHintY = 374;

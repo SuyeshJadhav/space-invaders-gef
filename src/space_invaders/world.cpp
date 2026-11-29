@@ -230,8 +230,8 @@ void InvadersWorld::step(engine::Scene &scene, const engine::KeyboardState &now,
   refreshHud(scene);
 }
 
-void InvadersWorld::attachHud(engine::Scene &scene, engine::FontId font) {
-  hud_ = createHud(scene, font);
+void InvadersWorld::attachHud(engine::Scene &scene, engine::FontId font, const UiSet &ui) {
+  hud_ = createHud(scene, font, ui);
   refreshHud(scene);
 }
 

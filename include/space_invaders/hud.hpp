@@ -1,6 +1,7 @@
 #pragma once
 
 #include <space_invaders/objects.hpp>
+#include <space_invaders/ui.hpp>
 
 #include <engine/entity.hpp>
 #include <engine/renderTypes.hpp>
@@ -8,7 +9,9 @@
 #include <glm/vec2.hpp>
 
 #include <array>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace invaders {
 
@@ -39,18 +42,28 @@ Banner bannerLabels(RoundState);
 /** Where to place `line` (left-aligned text) at height y so it is centred on the field. */
 glm::vec2 bannerPosition(const std::string &line, float y);
 
+/** Visual-only HUD component. The app draws plates before icons. */
+struct HudImage {
+  enum class Layer { Plate, Icon };
+  engine::TextureId texture;
+  glm::vec2 size;
+  Layer layer;
+};
+
 struct HudIds {
   engine::EntityId score, lives, bombs, pools, status;
   engine::EntityId title, bannerTitle, bannerHint;
   std::array<engine::EntityId, 4> legend;
   engine::EntityId cellPools, hiScore, wave, saucerScore;
   engine::FontId font; // Temporary text components need the font when they are added.
+  UiSet ui;
+  std::optional<engine::EntityId> livesPlate;
+  std::vector<engine::EntityId> lifeIcons, bombIcons;
 };
 
-/** Creates the HUD text entities left of the field (x=64) and the centred banner. They have
- *  no Collider. */
-HudIds createHud(engine::Scene &, engine::FontId);
-void updateHud(engine::Scene &, const HudIds &, const Status &, const PoolUsage &);
+/** Creates HUD text and any available artwork. HUD entities have no Collider. */
+HudIds createHud(engine::Scene &, engine::FontId, const UiSet & = {});
+void updateHud(engine::Scene &, HudIds &, const Status &, const PoolUsage &);
 void showSaucerScore(engine::Scene &, const HudIds &, int prize, glm::vec2 at);
 void hideSaucerScore(engine::Scene &, const HudIds &);
 

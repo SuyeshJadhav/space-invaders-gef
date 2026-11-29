@@ -3,6 +3,18 @@
 
 namespace invaders {
 
+namespace {
+void drawHudImages(engine::Renderer &renderer, const engine::Scene &scene, HudImage::Layer layer) {
+  for (const auto &[id, image] : scene.all<HudImage>()) {
+    if (image.layer != layer)
+      continue;
+    const auto &transform = scene.transform(id);
+    renderer.drawTexture(image.texture, transform.position - renderer.camera(),
+                         image.size * transform.scale);
+  }
+}
+} // namespace
+
 void renderFrame(engine::Renderer &renderer, const engine::Scene &scene, const Config &config) {
   renderer.clear({8, 8, 16, 255});
   // A fixed sky inside the field, drawn first so every entity covers it.
@@ -20,6 +32,8 @@ void renderFrame(engine::Renderer &renderer, const engine::Scene &scene, const C
   renderer.fillRect({left - 4.f, bottom}, {config.fieldSize.x + 8.f, 4.f}, border);
   renderer.fillRect({left - 4.f, top}, {4.f, config.fieldSize.y}, border);
   renderer.fillRect({right, top}, {4.f, config.fieldSize.y}, border);
+  drawHudImages(renderer, scene, HudImage::Layer::Plate);
+  drawHudImages(renderer, scene, HudImage::Layer::Icon);
   renderer.drawEntities(scene);
   renderer.present();
 }

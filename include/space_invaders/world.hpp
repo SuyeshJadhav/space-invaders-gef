@@ -53,9 +53,9 @@ public:
   /** Sets the textures used by objects created from now on (call before start(); restarts
    *  reuse them). Without it every object is a solid-colour rectangle. */
   void setSprites(const SpriteSet &sprites) { sprites_ = sprites; }
-  /** Creates the HUD text entities. The ids survive clear() and reset(), because the
-   *  renderer caches text by EntityId. */
-  void attachHud(engine::Scene &, engine::FontId);
+  /** Creates the HUD. Its text ids survive clear() and reset(), because the renderer
+   *  caches text by EntityId. */
+  void attachHud(engine::Scene &, engine::FontId, const UiSet & = {});
 
   engine::events::eventManager &events() noexcept { return events_; }
   const Status &status() const noexcept { return status_; }
