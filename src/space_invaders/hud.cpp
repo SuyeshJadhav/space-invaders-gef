@@ -177,6 +177,14 @@ void updateHud(engine::Scene &scene, HudIds &ids, const Status &status,
   set(ids.wave, waveLabel(status.wave));
   set(ids.status, statusLabel(status.state));
   const Banner banner = bannerLabels(status.state);
+  const auto bannerTexture = ids.ui[Image::Banner];
+  const bool showPanel = bannerTexture && !banner.title.empty() && !banner.hint.empty();
+  if (showPanel && !ids.bannerPlate) {
+    ids.bannerPlate = addHudImage(scene, kBanner, *bannerTexture, HudImage::Layer::Banner);
+  } else if (!showPanel && ids.bannerPlate) {
+    scene.destroyEntity(*ids.bannerPlate);
+    ids.bannerPlate.reset();
+  }
   const auto setBanner = [&](engine::EntityId id, const std::string &value, float y) {
     if (value.empty()) {
       scene.removeText(id);
@@ -188,8 +196,8 @@ void updateHud(engine::Scene &scene, HudIds &ids, const Status &status,
       scene.addText(id, engine::Text{value, ids.font, engine::Color{255, 215, 90, 255}});
     scene.transform(id).position = bannerPosition(value, y);
   };
-  setBanner(ids.bannerTitle, banner.title, kPlainBannerTitleY);
-  setBanner(ids.bannerHint, banner.hint, kPlainBannerHintY);
+  setBanner(ids.bannerTitle, banner.title, showPanel ? kBannerTitleY : kPlainBannerTitleY);
+  setBanner(ids.bannerHint, banner.hint, showPanel ? kBannerHintY : kPlainBannerHintY);
 }
 
 void showSaucerScore(engine::Scene &scene, const HudIds &ids, int prize, glm::vec2 at) {

@@ -50,3 +50,16 @@ source, and how the sprites were made with `tools/prepare_invaders_assets.py`.
 Missing core sprite files produce a warning and fall back to solid colours. The
 saucer, blasts, and bunker cells ship as solid colours.
 
+## HUD artwork
+
+The arcade HUD has score and allocation plates, life and bomb icons, and a
+keycap legend. The lives plate turns red at one remaining life. A translucent
+game-over panel appears when the round ends and clears on restart.
+
+The artwork lives in `assets/space_invaders/ui/`. Each missing or unreadable
+image produces one startup warning and the corresponding HUD element falls back
+to plain text or goes without decoration. The headless app smoke test checks for
+`invaders: ui loaded 16/16` with the shipped artwork in both allocation modes.
+
+To regenerate the PNGs and size manifest with Pillow, run
+`python3 tools/make_invaders_ui.py --font /path/to/SuperBouncer.ttf`.

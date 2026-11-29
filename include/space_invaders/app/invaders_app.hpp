@@ -16,7 +16,7 @@
 namespace invaders {
 
 /** Draws one frame: background, a border just outside the field, every entity, present. */
-void renderFrame(engine::Renderer &, const engine::Scene &, const Config &);
+void renderFrame(engine::Renderer &, engine::Scene &, const Config &);
 
 class InvadersApp {
 public:

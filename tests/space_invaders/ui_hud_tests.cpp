@@ -70,6 +70,7 @@ int main() {
     const auto gameShapes = h.scene.shapes().size();
     h.world.attachHud(h.scene, 0, ui);
     const auto initialCount = h.scene.transforms().size();
+    req(imagesWith(h.scene, Image::Banner).empty());
     req(h.scene.shapes().size() == gameShapes);
     req(h.scene.all<HudImage>().size() == 20); // 8 plates, 6 keycaps, 6 inventory icons
     const std::array plates{std::pair{Image::Title, kTitle}, std::pair{Image::Score, kScore},
@@ -135,7 +136,29 @@ int main() {
       const auto hiddenPlate = lives == 1 ? Image::Lives : Image::LivesWarning;
       checkPlate(h.scene, visiblePlate, kLives);
       req(imagesWith(h.scene, hiddenPlate).empty());
+      if (lives > 0)
+        req(imagesWith(h.scene, Image::Banner).empty());
     }
+    req(h.world.status().state == RoundState::Lost);
+    const auto panels = imagesWith(h.scene, Image::Banner);
+    req(panels.size() == 1);
+    const auto panel = *panels.begin();
+    req(h.scene.transform(panel).position == glm::vec2(kBanner.x, kBanner.y));
+    req(h.scene.get<HudImage>(panel)->size == glm::vec2(kBanner.width, kBanner.height));
+    req(h.scene.getCollider(panel) == nullptr);
+    const auto title = findText(h.scene, "GAME OVER");
+    const auto hint = findText(h.scene, "PRESS R TO TRY AGAIN");
+    req(h.scene.transform(title).position == bannerPosition("GAME OVER", kBannerTitleY));
+    req(h.scene.transform(hint).position == bannerPosition("PRESS R TO TRY AGAIN", kBannerHintY));
+    h.idle(2);
+    req(imagesWith(h.scene, Image::Banner) == panels);
+    h.step(K(SC::SDL_SCANCODE_R));
+    h.idle(2);
+    req(h.world.status().state == RoundState::Playing);
+    req(imagesWith(h.scene, Image::Banner).empty());
+    req(!h.scene.hasEntity(panel));
+    req(h.scene.getText(title) == nullptr && h.scene.getText(hint) == nullptr);
+    req(h.scene.transforms().size() == initialCount);
 
     Harness plain(quietConfig());
     const auto before = plain.scene.transforms().size();
@@ -146,6 +169,13 @@ int main() {
     req(plain.scene.transform(findText(plain.scene, "LEFT RIGHT  MOVE")).position == glm::vec2(64, 800));
     findText(plain.scene, "LIVES 3");
     findText(plain.scene, "BOMBS 3");
+    plain.world.events().raise(RoundEnded{{}, RoundState::Lost, plain.world.status().round}, plain.tick);
+    plain.idle(1);
+    req(plain.scene.all<HudImage>().empty());
+    const auto plainTitle = findText(plain.scene, "GAME OVER");
+    const auto plainHint = findText(plain.scene, "PRESS R TO TRY AGAIN");
+    req(plain.scene.transform(plainTitle).position == bannerPosition("GAME OVER", 620));
+    req(plain.scene.transform(plainHint).position == bannerPosition("PRESS R TO TRY AGAIN", 680));
 
     UiSet partial;
     partial.textures[static_cast<std::size_t>(Image::Lives)] = texture(Image::Lives);

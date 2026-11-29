@@ -11,7 +11,10 @@ import sys
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--probe', required=True)
+parser.add_argument('--expect-missing-ui', action='store_true',
+                    help='verify gameplay fallback with a probe built for a missing UI directory')
 args = parser.parse_args()
+expected_ui = '0/16' if args.expect_missing_ui else '16/16'
 
 out = Path('app-smoke-invaders')
 out.mkdir(parents=True, exist_ok=True)
@@ -42,6 +45,10 @@ for mode, extra in (('pool', []), ('heap', ['--heap'])):
                    'invaders: smart bomb'):
         if needle not in text:
             fail(f'{mode}: log lacks "{needle}", see {log}')
+    ui_prefix = 'invaders: ui loaded '
+    ui_counts = [line.split(ui_prefix, 1)[1] for line in text.splitlines() if ui_prefix in line]
+    if ui_counts != [expected_ui]:
+        fail(f'{mode}: expected one "{ui_prefix}{expected_ui}" line, got {ui_counts}, see {log}')
     if '[error]' in text:
         fail(f'{mode}: [error] in log, see {log}')
     print(f'{mode}: ok ({log})')

@@ -44,7 +44,7 @@ glm::vec2 bannerPosition(const std::string &line, float y);
 
 /** Visual-only HUD component. The app draws plates before icons. */
 struct HudImage {
-  enum class Layer { Plate, Icon };
+  enum class Layer { Plate, Icon, Banner };
   engine::TextureId texture;
   glm::vec2 size;
   Layer layer;
@@ -57,7 +57,7 @@ struct HudIds {
   engine::EntityId cellPools, hiScore, wave, saucerScore;
   engine::FontId font; // Temporary text components need the font when they are added.
   UiSet ui;
-  std::optional<engine::EntityId> livesPlate;
+  std::optional<engine::EntityId> livesPlate, bannerPlate;
   std::vector<engine::EntityId> lifeIcons, bombIcons;
 };
 

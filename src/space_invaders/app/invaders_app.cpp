@@ -1,11 +1,13 @@
 #include <space_invaders/app/invaders_app.hpp>
 #include <space_invaders/sprite_loader.hpp>
+#include <space_invaders/ui_loader.hpp>
 
 #include <engine/keyboardState.hpp>
 #include <engine/log.hpp>
 
 #include <chrono>
 #include <exception>
+#include <filesystem>
 #include <thread>
 
 #ifndef GAME_FONT_PATH
@@ -29,6 +31,8 @@ void InvadersApp::run() {
   font_ = renderer_.loadFont(GAME_FONT_PATH, 24.f);
   // Before the simulation thread starts, so the world never sees the set change.
   world_.setSprites(loadSprites(renderer_, INVADERS_ASSET_DIR));
+  const auto ui = loadUi(renderer_, std::filesystem::path(INVADERS_ASSET_DIR) / "ui");
+  engine::log::info("invaders: ui loaded {}/{}", ui.count(), ui.textures.size());
   engine::log::info("invaders: start mode={} seed={}",
                     options_.mode == AllocationMode::Pool ? "pool" : "heap", options_.seed);
   simulation_ = std::make_unique<engine::SimulationThread>(
@@ -36,8 +40,8 @@ void InvadersApp::run() {
         world_.step(ctx.scene, ctx.keyboard, ctx.previousKeyboard, ctx.tick, ctx.dt);
       });
   // The world and its HUD are created on the sim thread, where the Scene lives.
-  simulation_->post([this](engine::Scene &scene, engine::Timeline &time) {
-    world_.attachHud(scene, font_);
+  simulation_->post([this, ui](engine::Scene &scene, engine::Timeline &time) {
+    world_.attachHud(scene, font_, ui);
     world_.start(scene, time.now());
   });
   simulation_->start();
