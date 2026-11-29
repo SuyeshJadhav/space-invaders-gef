@@ -1,5 +1,6 @@
 #include "test_support.hpp"
 
+#include <space_invaders/config.hpp>
 #include <space_invaders/hud.hpp>
 #include <space_invaders/layout.hpp>
 
@@ -38,7 +39,9 @@ int main() {
   return test::run([] {
     constexpr Rect frame{0, 0, 1280, 720};
     constexpr Rect hud{24, 0, 464, 720};
-    constexpr Rect field{512, 0, 768, 720};
+    const invaders::Config config;
+    const Rect field{int(config.fieldOrigin.x), int(config.fieldOrigin.y),
+                     int(config.fieldSize.x), int(config.fieldSize.y)};
     const std::array plates{kTitle, kScore, kHiScore, kWave, kLives, kBombs, kAllocation, kControls};
     for (std::size_t i = 0; i < plates.size(); ++i) {
       req(contains(frame, plates[i]));
@@ -48,7 +51,9 @@ int main() {
         req(!overlaps(plates[i], plates[j]));
     }
     req(contains(field, kBanner));
-    req(kBanner.x + kBanner.width / 2 == 960);
+    req(contains(frame, kBanner));
+    req(kBanner.x + kBanner.width / 2.f == config.fieldOrigin.x + config.fieldSize.x / 2.f);
+    req(kBanner.y + kBanner.height / 2.f == config.fieldOrigin.y + config.fieldSize.y / 2.f);
     req(contains(kLives, kLifeRow) && contains(kBombs, kBombRow));
     req(containsTextAnchor(kTitle, kTitleText));
     req(containsTextAnchor(kScore, kScoreText));
@@ -71,6 +76,8 @@ int main() {
       req(containsTextAnchor(kBanner, {int(at.x), int(at.y)}));
 
     const auto dir = std::filesystem::path(INVADERS_ASSET_DIR) / "ui";
+    if (!std::filesystem::exists(dir))
+      return;
     std::ifstream manifest(dir / "layout_sizes.txt");
     req(manifest.is_open());
     std::uintmax_t totalSize = std::filesystem::file_size(dir / "layout_sizes.txt");

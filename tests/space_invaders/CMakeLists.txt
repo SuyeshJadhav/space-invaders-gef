@@ -93,6 +93,12 @@ set_tests_properties(invaders_bad_option PROPERTIES WILL_FAIL TRUE)
 # time); it needs no network, so no unshare or ip.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
         AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    add_invaders_test(ui_render)
+    target_sources(invaders_ui_render_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/space_invaders/app/invaders_render.cpp")
+    target_compile_definitions(invaders_ui_render_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
+    target_link_libraries(invaders_ui_render_tests PRIVATE SDL3::SDL3)
+    target_link_options(invaders_ui_render_tests PRIVATE "-Wl,--wrap=SDL_RenderPresent")
+
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_FOUND)
         add_executable(invaders_smoke_probe invaders_smoke.cpp

@@ -59,7 +59,8 @@ game-over panel appears when the round ends and clears on restart.
 The artwork lives in `assets/space_invaders/ui/`. Each missing or unreadable
 image produces one startup warning and the corresponding HUD element falls back
 to plain text or goes without decoration. The headless app smoke test checks for
-`invaders: ui loaded 16/16` with the shipped artwork in both allocation modes.
+`invaders: ui loaded 16/16` with the shipped artwork and `invaders: ui loaded 0/16`
+when the entire `ui/` directory is absent. It exercises both allocation modes.
 
 To regenerate the PNGs and size manifest with Pillow, run
 `python3 tools/make_invaders_ui.py --font /path/to/SuperBouncer.ttf`.

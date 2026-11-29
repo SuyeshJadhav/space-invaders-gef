@@ -17,7 +17,7 @@ inline constexpr Rect kLives{24, 186, 464, 44};
 inline constexpr Rect kBombs{24, 240, 464, 44};
 inline constexpr Rect kAllocation{24, 294, 464, 116};
 inline constexpr Rect kControls{24, 460, 464, 236};
-inline constexpr Rect kBanner{700, 260, 520, 200};
+inline constexpr Rect kBanner{700, 440, 520, 200};
 
 inline constexpr Point kTitleText{40, 25};
 inline constexpr Point kScoreText{40, 84};
@@ -30,8 +30,8 @@ inline constexpr Point kPoolsText{40, 333};
 inline constexpr Point kCellPoolsText{40, 370};
 inline constexpr Point kStatusText{156, 142};
 inline constexpr Point kControlsHeading{40, 472};
-inline constexpr int kBannerTitleY = 310;
-inline constexpr int kBannerHintY = 374;
+inline constexpr int kBannerTitleY = kBanner.y + 50;
+inline constexpr int kBannerHintY = kBanner.y + 114;
 
 // Icon rows and keycaps are contained by their parent plates.
 inline constexpr Rect kLifeRow{146, 198, 312, 20};

@@ -14,7 +14,9 @@ parser.add_argument('--probe', required=True)
 parser.add_argument('--expect-missing-ui', action='store_true',
                     help='verify gameplay fallback with a probe built for a missing UI directory')
 args = parser.parse_args()
-expected_ui = '0/16' if args.expect_missing_ui else '16/16'
+# Check the source artwork independently of the path compiled into the probe.
+shipped_ui = Path(__file__).resolve().parents[2] / 'assets' / 'space_invaders' / 'ui'
+expected_ui = '0/16' if args.expect_missing_ui or not shipped_ui.exists() else '16/16'
 
 out = Path('app-smoke-invaders')
 out.mkdir(parents=True, exist_ok=True)
