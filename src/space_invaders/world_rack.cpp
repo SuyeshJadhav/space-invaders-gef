@@ -1,5 +1,7 @@
 #include <space_invaders/world.hpp>
 
+#include "spawn_registration.hpp"
+
 #include <space_invaders/arcade_rules.hpp>
 #include <space_invaders/rules.hpp>
 
@@ -98,16 +100,17 @@ void InvadersWorld::updateAlienFire(engine::Scene &scene, std::int64_t tick) {
     return;
 
   const glm::vec2 position = scene.transform(shooter->entity).position;
-  const engine::EntityId entity = scene.createEntity();
-  scene.transform(entity).position = {position.x + (cfg_.alienSize.x - cfg_.alienBulletSize.x) / 2,
-                                      position.y + cfg_.alienSize.y + 1.f};
-  scene.addRigidBody(
-      entity, engine::RigidBody{{0.f, alienBulletSpeedFor(status_.aliveAliens, cfg_)}});
-  scene.addShape(entity, makeShape(cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}, sprites_.alienBullet));
-  scene.addCollider(entity, engine::Collider{cfg_.alienBulletSize});
-  Bullet *bullet = enemyBullets_.create(Bullet{BulletOwner::Alien, entity, kind, column, tick});
-  enemyShots_.push_back(bullet);
-  bulletByEntity_.emplace(entity, bullet);
+  detail::spawnRegistered(scene, enemyBullets_, enemyShots_, bulletByEntity_,
+                          Bullet{BulletOwner::Alien, 0, kind, column, tick},
+                          [&](engine::EntityId entity) {
+    scene.transform(entity).position = {position.x + (cfg_.alienSize.x - cfg_.alienBulletSize.x) / 2,
+                                        position.y + cfg_.alienSize.y + 1.f};
+    scene.addRigidBody(
+        entity, engine::RigidBody{{0.f, alienBulletSpeedFor(status_.aliveAliens, cfg_)}});
+    scene.addShape(
+        entity, makeShape(cfg_.alienBulletSize, engine::Color{255, 120, 60, 255}, sprites_.alienBullet));
+    scene.addCollider(entity, engine::Collider{cfg_.alienBulletSize});
+  });
   engine::log::info("invaders: alien shot column={}", column);
 }
 

@@ -1,5 +1,7 @@
 #include <space_invaders/world.hpp>
 
+#include "spawn_registration.hpp"
+
 #include <engine/log.hpp>
 
 #include <algorithm>
@@ -47,15 +49,14 @@ bool InvadersWorld::tryFirePlayer(engine::Scene &scene, std::int64_t) {
   if (playerShots_.size() >= cfg_.maxPlayerBullets || playerBullets_.full())
     return false;
   const glm::vec2 turretPos = scene.transform(turret_).position;
-  const engine::EntityId entity = scene.createEntity();
-  scene.transform(entity).position = {turretPos.x + (cfg_.turretSize.x - cfg_.playerBulletSize.x) / 2,
-                                      cfg_.turretStart.y - cfg_.playerBulletSize.y - 1.f};
-  scene.addRigidBody(entity, engine::RigidBody{{0.f, -cfg_.playerBulletSpeed}});
-  scene.addShape(entity, engine::Shape{cfg_.playerBulletSize, engine::Color{250, 250, 250, 255}});
-  scene.addCollider(entity, engine::Collider{cfg_.playerBulletSize});
-  Bullet *bullet = playerBullets_.create(Bullet{BulletOwner::Player, entity});
-  playerShots_.push_back(bullet);
-  bulletByEntity_.emplace(entity, bullet);
+  detail::spawnRegistered(scene, playerBullets_, playerShots_, bulletByEntity_,
+                          Bullet{BulletOwner::Player, 0}, [&](engine::EntityId entity) {
+    scene.transform(entity).position = {turretPos.x + (cfg_.turretSize.x - cfg_.playerBulletSize.x) / 2,
+                                        cfg_.turretStart.y - cfg_.playerBulletSize.y - 1.f};
+    scene.addRigidBody(entity, engine::RigidBody{{0.f, -cfg_.playerBulletSpeed}});
+    scene.addShape(entity, engine::Shape{cfg_.playerBulletSize, engine::Color{250, 250, 250, 255}});
+    scene.addCollider(entity, engine::Collider{cfg_.playerBulletSize});
+  });
   engine::log::info("invaders: shot");
   return true;
 }

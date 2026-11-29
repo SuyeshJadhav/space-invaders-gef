@@ -1,5 +1,7 @@
 #include <space_invaders/world.hpp>
 
+#include "spawn_registration.hpp"
+
 #include <space_invaders/arcade_rules.hpp>
 #include <space_invaders/rules.hpp>
 
@@ -153,14 +155,14 @@ void InvadersWorld::spawnRack(engine::Scene &scene) {
     for (int column = 0; column < cfg_.columns; ++column) {
       if (aliens_.full())
         throw std::logic_error("InvadersWorld: alien pool is full; a restart leaked aliens");
-      const engine::EntityId entity = scene.createEntity();
-      scene.transform(entity).position =
-          rackRef_ + glm::vec2{column * cfg_.cellPitch, row * cfg_.cellPitch};
-      scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row), alienTexture(row)));
-      scene.addCollider(entity, engine::Collider{cfg_.alienSize});
-      Alien *alien = aliens_.create(Alien{row, column, pointsForRow(row, cfg_), entity});
-      alienList_.push_back(alien);
-      alienByEntity_.emplace(entity, alien);
+      detail::spawnRegistered(
+          scene, aliens_, alienList_, alienByEntity_, Alien{row, column, pointsForRow(row, cfg_), 0},
+          [&](engine::EntityId entity) {
+            scene.transform(entity).position =
+                rackRef_ + glm::vec2{column * cfg_.cellPitch, row * cfg_.cellPitch};
+            scene.addShape(entity, makeShape(cfg_.alienSize, rowColor(row), alienTexture(row)));
+            scene.addCollider(entity, engine::Collider{cfg_.alienSize});
+          });
     }
   }
 }
