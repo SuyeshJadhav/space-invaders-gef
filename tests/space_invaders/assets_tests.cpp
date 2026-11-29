@@ -1,5 +1,6 @@
 #include <space_invaders/sprite_loader.hpp>
 
+#include "temp_directory.hpp"
 #include "test_support.hpp"
 
 #include <engine/log.hpp>
@@ -65,12 +66,10 @@ int main() {
     }
     // A directory with only one of the files loads that one and falls back for the rest.
     {
-      const fs::path temp = fs::temp_directory_path() / "invaders_assets_partial_test";
-      fs::remove_all(temp);
-      fs::create_directories(temp);
+      const invaders_test::TempDirectory fixture("invaders_assets_partial_test");
+      const auto &temp = fixture.path();
       fs::copy_file(fs::path(INVADERS_ASSET_DIR) / "turret.png", temp / "turret.png");
       const SpriteSet sprites = loadSprites(renderer, temp.string());
-      fs::remove_all(temp);
       req(sprites.turret.has_value());
       req(loadedCount(sprites) == 1);
     }

@@ -1,3 +1,4 @@
+#include "temp_directory.hpp"
 #include "test_support.hpp"
 
 #include <space_invaders/ui_loader.hpp>
@@ -34,10 +35,9 @@ int main() {
     }
     req(handles.size() == expected);
 
-    const fs::path partial = fs::temp_directory_path() / "invaders_ui_loader_test";
-    fs::remove_all(partial);
-    req(loadUi(renderer, partial).count() == 0);
-    fs::create_directory(partial);
+    const invaders_test::TempDirectory fixture("invaders_ui_loader_test");
+    const auto &partial = fixture.path();
+    req(loadUi(renderer, partial / "missing").count() == 0);
     constexpr auto missing = layout::Image::Score;
     for (std::size_t i = 0; i < layout::kImages.size(); ++i) {
       if (static_cast<layout::Image>(i) != missing) {
@@ -56,6 +56,5 @@ int main() {
     const auto missingPath = partial / layout::kImages[static_cast<std::size_t>(missing)].file;
     std::ofstream(missingPath) << "not a PNG";
     checkPartial(loadUi(renderer, partial));
-    fs::remove_all(partial);
   });
 }
