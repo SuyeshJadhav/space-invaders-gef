@@ -1,7 +1,7 @@
 # Space Invaders (GEF engine)
 
 A standalone Space Invaders game built on the GEF engine (memory-pool allocation, event-driven
-gameplay). It is its own project: it shares no code or build tree with any other game.
+gameplay). It is its own project, buildable on its own: it has its own sources, tests and build tree and shares only the GEF engine with the other games.
 
 The game needs an engine with
 `engine/memory/objectAllocator.hpp` (GEF_engine PR #28), which the default pinned engine
@@ -9,8 +9,9 @@ provides, so the normal build includes the game:
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target space_invaders
-./build/space_invaders [--heap] [--seed N]
+cmake --build build
+./build/space_invaders
+./build/space_invaders --heap --seed 42   # heap allocation instead of the pool
 ```
 
 With an older engine that lacks the memory pools, configuring stops with a clear error. To use a
