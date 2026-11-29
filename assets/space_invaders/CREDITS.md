@@ -48,12 +48,20 @@ The UI panels, plates, keycaps and the bomb icon in `ui/` are original work of t
 
 The game text uses `SuperBouncer.ttf` ("Super Bouncer" by fsuarez913, distributed through dafont.com), which is
 supplied with the GEF engine examples and is loaded at runtime from the engine checkout; it is not part of this
-repository. The font is not CC0. Check the terms on its dafont.com listing before redistributing it:
+repository. The font is not CC0. Its dafont.com listing offers it as freeware (free for personal and commercial use) but states no
+licence for redistributing the font file, so this repository does not include it. Terms:
 https://www.dafont.com/super-bouncer.font
 
-# Gameplay data source
+# Gameplay sources
 
-The firing tables, reload thresholds and saucer prize values marked `ROM:` in `include/space_invaders/config.hpp`
-follow the 1978 arcade program as documented in the Computer Archeology disassembly of Space Invaders
-(https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html). Values marked `ASSUMPTION:` are this project's own
-timing and layout choices, not taken from that source.
+The rules (rack of 5 x 11 aliens, bunkers, saucer, three lives, waves that start lower, no winning state) follow the
+Gameplay section of the Wikipedia article "Space Invaders" (https://en.wikipedia.org/wiki/Space_Invaders, read
+2026-11-28; text under CC BY-SA 4.0, used here only as a reference, no text is copied into the game).
+
+The firing tables, reload thresholds, saucer prize values and wave start heights come from David Levy's commented
+disassembly of the 1978 arcade program, published by Computer Archeology
+(https://www.computerarcheology.com/Arcade/SpaceInvaders/Code.html, read 2026-11-28). Values marked `ROM:` in
+`include/space_invaders/config.hpp` are taken from it. The per-wave start heights (`AlienStartTable`, address 1DA3) are
+ROM values, but converting them to this game's vertical pixel offsets is this project's own choice, which is why
+`config.hpp` marks that conversion `ASSUMPTION:`. Other values marked `ASSUMPTION:` (timing between waves, the first
+alien shot delay and so on) are this project's own choices and are not taken from either source.
