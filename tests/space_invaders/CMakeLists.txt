@@ -71,6 +71,8 @@ add_invaders_test(default_shot_columns)
 target_compile_definitions(invaders_assets_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 add_invaders_test(layout)
 target_compile_definitions(invaders_layout_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
+add_invaders_test(ui_loader)
+target_compile_definitions(invaders_ui_loader_tests PRIVATE ${INVADERS_APP_DEFINITIONS})
 
 # Give the real loader one optional PNG at a time, using a copy of the shipped turret image.
 set(invaders_optional_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/optional_sprite_fixtures")

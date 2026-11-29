@@ -55,6 +55,7 @@ set(GAME_CORE_SOURCES
     src/space_invaders/rng.cpp
     src/space_invaders/rules.cpp
     src/space_invaders/sprite_loader.cpp
+    src/space_invaders/ui_loader.cpp
     src/space_invaders/starfield.cpp
     src/space_invaders/world.cpp
     src/space_invaders/world_combat.cpp
