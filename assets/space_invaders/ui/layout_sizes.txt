@@ -1,0 +1,16 @@
+title.png 464 44
+score.png 224 52
+hi_score.png 230 52
+wave.png 464 44
+lives.png 464 44
+lives_warning.png 464 44
+bombs.png 464 44
+allocation.png 464 116
+controls.png 464 236
+banner.png 520 200
+life_icon.png 32 20
+bomb_icon.png 16 20
+key_left.png 43 24
+key_right.png 43 24
+key_space.png 57 24
+key_r.png 24 24
